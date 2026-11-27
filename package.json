@@ -1,0 +1,11 @@
+{
+  "name": "sistema-gestion-pedidos-evaluacion-3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación web estática para gestión de pedidos de supermercado",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/acceptance.test.cjs && node tests/features.test.cjs && node tests/professional.test.cjs && node tests/simulated-locals.test.cjs",
+    "check": "node --check js/core.js && node --check js/app.js && node --check js/app-riu.js && node --check js/app-features.js && node --check js/professional.js && node --check js/mobile-review.js"
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "tipo": "Simulación automatizada, sin participantes humanos",
+  "alcance": "50 perfiles sintéticos, 10 recorridos con 5 variantes. Ejecución secuencial sobre la lógica; no valida interacción visual ni concurrencia real.",
+  "fase": "despues",
+  "total": 50,
+  "aprobados": 50,
+  "fallidos": 0,
+  "results": [
+    {
+      "perfil": "SIM-01",
+      "local": "Almacén de barrio",
+      "escenario": "Pedido completo y aprobación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-02",
+      "local": "Minimarket",
+      "escenario": "Pedido completo y aprobación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-03",
+      "local": "Supermercado pequeño",
+      "escenario": "Pedido completo y aprobación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-04",
+      "local": "Local de abarrotes",
+      "escenario": "Pedido completo y aprobación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-05",
+      "local": "Sucursal de cadena",
+      "escenario": "Pedido completo y aprobación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-06",
+      "local": "Almacén de barrio",
+      "escenario": "Edición, propietario y eliminación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-07",
+      "local": "Minimarket",
+      "escenario": "Edición, propietario y eliminación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-08",
+      "local": "Supermercado pequeño",
+      "escenario": "Edición, propietario y eliminación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-09",
+      "local": "Local de abarrotes",
+      "escenario": "Edición, propietario y eliminación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-10",
+      "local": "Sucursal de cadena",
+      "escenario": "Edición, propietario y eliminación",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-11",
+      "local": "Almacén de barrio",
+      "escenario": "Cantidades inválidas sin guardar parcialmente",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-12",
+      "local": "Minimarket",
+      "escenario": "Cantidades inválidas sin guardar parcialmente",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-13",
+      "local": "Supermercado pequeño",
+      "escenario": "Cantidades inválidas sin guardar parcialmente",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-14",
+      "local": "Local de abarrotes",
+      "escenario": "Cantidades inválidas sin guardar parcialmente",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-15",
+      "local": "Sucursal de cadena",
+      "escenario": "Cantidades inválidas sin guardar parcialmente",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-16",
+      "local": "Almacén de barrio",
+      "escenario": "Dos pedidos que compiten por el stock",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-17",
+      "local": "Minimarket",
+      "escenario": "Dos pedidos que compiten por el stock",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-18",
+      "local": "Supermercado pequeño",
+      "escenario": "Dos pedidos que compiten por el stock",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-19",
+      "local": "Local de abarrotes",
+      "escenario": "Dos pedidos que compiten por el stock",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-20",
+      "local": "Sucursal de cadena",
+      "escenario": "Dos pedidos que compiten por el stock",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-21",
+      "local": "Almacén de barrio",
+      "escenario": "Pendiente, rechazo y conservación de inventario",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-22",
+      "local": "Minimarket",
+      "escenario": "Pendiente, rechazo y conservación de inventario",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-23",
+      "local": "Supermercado pequeño",
+      "escenario": "Pendiente, rechazo y conservación de inventario",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-24",
+      "local": "Local de abarrotes",
+      "escenario": "Pendiente, rechazo y conservación de inventario",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-25",
+      "local": "Sucursal de cadena",
+      "escenario": "Pendiente, rechazo y conservación de inventario",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-26",
+      "local": "Almacén de barrio",
+      "escenario": "Nombre de producto demasiado largo",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-27",
+      "local": "Minimarket",
+      "escenario": "Nombre de producto demasiado largo",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-28",
+      "local": "Supermercado pequeño",
+      "escenario": "Nombre de producto demasiado largo",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-29",
+      "local": "Local de abarrotes",
+      "escenario": "Nombre de producto demasiado largo",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-30",
+      "local": "Sucursal de cadena",
+      "escenario": "Nombre de producto demasiado largo",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-31",
+      "local": "Almacén de barrio",
+      "escenario": "Correo mal formado",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-32",
+      "local": "Minimarket",
+      "escenario": "Correo mal formado",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-33",
+      "local": "Supermercado pequeño",
+      "escenario": "Correo mal formado",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-34",
+      "local": "Local de abarrotes",
+      "escenario": "Correo mal formado",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-35",
+      "local": "Sucursal de cadena",
+      "escenario": "Correo mal formado",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-36",
+      "local": "Almacén de barrio",
+      "escenario": "Búsqueda de productos con y sin acentos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-37",
+      "local": "Minimarket",
+      "escenario": "Búsqueda de productos con y sin acentos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-38",
+      "local": "Supermercado pequeño",
+      "escenario": "Búsqueda de productos con y sin acentos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-39",
+      "local": "Local de abarrotes",
+      "escenario": "Búsqueda de productos con y sin acentos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-40",
+      "local": "Sucursal de cadena",
+      "escenario": "Búsqueda de productos con y sin acentos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-41",
+      "local": "Almacén de barrio",
+      "escenario": "Total fuera de la precisión monetaria segura",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-42",
+      "local": "Minimarket",
+      "escenario": "Total fuera de la precisión monetaria segura",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-43",
+      "local": "Supermercado pequeño",
+      "escenario": "Total fuera de la precisión monetaria segura",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-44",
+      "local": "Local de abarrotes",
+      "escenario": "Total fuera de la precisión monetaria segura",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-45",
+      "local": "Sucursal de cadena",
+      "escenario": "Total fuera de la precisión monetaria segura",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-46",
+      "local": "Almacén de barrio",
+      "escenario": "Producto usado, precio e histórico protegidos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-47",
+      "local": "Minimarket",
+      "escenario": "Producto usado, precio e histórico protegidos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-48",
+      "local": "Supermercado pequeño",
+      "escenario": "Producto usado, precio e histórico protegidos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-49",
+      "local": "Local de abarrotes",
+      "escenario": "Producto usado, precio e histórico protegidos",
+      "resultado": "PASA",
+      "detalle": ""
+    },
+    {
+      "perfil": "SIM-50",
+      "local": "Sucursal de cadena",
+      "escenario": "Producto usado, precio e histórico protegidos",
+      "resultado": "PASA",
+      "detalle": ""
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const source=fs.readFileSync('js/app-features.js','utf8');new vm.Script(source);
+const helpers=vm.runInNewContext(source.slice(0,source.indexOf("$('#modal').addEventListener"))+';({normalizeSearch,csvCell,csvDocument,orderReceipt})',{money:n=>'$'+n});
+assert.equal(helpers.normalizeSearch('José BRÓCOLI'),'jose brocoli');
+assert.equal(helpers.csvCell('a"b;c'),'"a""b;c"');
+assert.equal(helpers.csvCell('=SUM(A1)'),'"\'=SUM(A1)"');
+assert.equal(helpers.csvCell(' +123'),'"\' +123"');
+assert.equal(helpers.csvDocument(['Nombre'],[['José']]),'\ufeff"Nombre"\r\n"José"');
+const receipt=helpers.orderReceipt({id:1001,date:'2026-10-26T12:00:00Z',status:'Ingresado',customer:{name:'José',run:'12.345.678-5',phone:'+56912345678',email:'a@b.cl',address:'Calle 1'},items:[{name:'Arroz',qty:2,price:1590}],total:3180});
+assert.ok(receipt.includes('2 × Arroz'));assert.ok(receipt.includes('TOTAL: $3180'));assert.ok(receipt.includes('No es un documento tributario'));
+console.log('PASS: búsqueda sin acentos, CSV con comillas/separadores/Unicode, protección de fórmulas y comprobante con total.');
