@@ -246,7 +246,7 @@ table(['Antecedente', 'Información'], [
     ['Versión local', '27 de noviembre de 2026'],
 ], [1.75, 5.0], size=9)
 para('Estado de avance', style='Heading 2')
-para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Antes de entregar faltan confirmar la carga del código, el registro de aportes reales del equipo y las capturas de ejecución para anexar como evidencia visual.', size=9.2)
+para('Repositorio público verificado: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Antes de entregar faltan comunicar la URL al docente, registrar los aportes reales del equipo y anexar capturas de ejecución como evidencia visual.', size=9.2)
 para('El prototipo usa datos ficticios y almacenamiento del navegador. No procesa pedidos reales ni implementa seguridad de servidor.', size=8.2, color=MID, italic=True)
 
 # Página 2: objetivo, correcciones y arquitectura
@@ -411,7 +411,7 @@ para('Leer RIU → relacionar requisito e interfaz → definir resultado esperad
 heading('6. Conclusión y tareas para cerrar la entrega', 1)
 para('La versión local implementa el núcleo funcional de las once interfaces, corrige la entrada de valores negativos y cubre reglas de pedido, stock, selección y procesamiento. La mayor limitación es la arquitectura sin servidor: autenticación, permisos y datos permanecen en el navegador. R10 se marca parcial hasta que exista una capa de autorización de servidor o se justifique el alcance académico aceptado.')
 table(['Pendiente antes de enviar a Educandus', 'Estado'], [
-    ['Completar la publicación/verificación del código y comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
+    ['Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público ya contiene y muestra el código, README, pruebas e informes. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
     ['Completar contribuciones reales de Jose, Fernando y Matias, acordadas por el equipo; no se asignaron tareas inventadas.', 'Pendiente'],
     ['Guardar capturas de ejecución de la aplicación en escritorio y celular y sustituir/acompañar los mockups de referencia.', 'Pendiente'],
     ['Probar con teclado y realizar una prueba de usuario representativo si el equipo alcanza a organizarla; no reportar los 50 escenarios sintéticos como personas.', 'Pendiente'],
