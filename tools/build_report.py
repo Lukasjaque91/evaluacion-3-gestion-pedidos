@@ -189,7 +189,7 @@ def page_header(section):
         r.font.color.rgb = RGBColor.from_string(MID)
     f = section.footer.paragraphs[0]
     f.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    f.text = 'Gestión de pedidos  ·  27 de noviembre de 2026  ·  Página '
+    f.text = 'Gestión de pedidos  ·  4 de diciembre de 2026  ·  Página '
     for r in f.runs:
         r.font.name = 'Aptos'
         r.font.size = Pt(7)
@@ -243,10 +243,10 @@ table(['Antecedente', 'Información'], [
     ['Académico', 'M. Sc. Sergio Antonio Baltierra Valenzuela'],
     ['Actividad curricular', 'Interfaces de Usuario · 2026'],
     ['Fecha límite', '6 de diciembre de 2026, 23:59 horas'],
-    ['Versión local', '27 de noviembre de 2026'],
+    ['Versión local', '4 de diciembre de 2026'],
 ], [1.75, 5.0], size=9)
 para('Estado de avance', style='Heading 2')
-para('Repositorio público verificado: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Antes de entregar faltan comunicar la URL al docente, registrar los aportes reales del equipo y anexar capturas de ejecución como evidencia visual.', size=9.2)
+para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Rediseño editable en Figma (siete vistas de escritorio y una móvil, con componentes y tokens): https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c. La URL de GitHub aún debe comunicarse al docente y los aportes reales del equipo siguen pendientes.', size=9.0)
 para('El prototipo usa datos ficticios y almacenamiento del navegador. No procesa pedidos reales ni implementa seguridad de servidor.', size=8.2, color=MID, italic=True)
 
 # Página 2: objetivo, correcciones y arquitectura
@@ -255,17 +255,17 @@ heading('1. Alcance y correcciones incorporadas', 1)
 para('El proyecto implementa los flujos de acceso, catálogo de productos, ingreso y consulta de pedidos y procesamiento administrativo en dos pasos. La estructura conserva los perfiles admin y user de la Evaluación 2 y aplica las reglas de interfaz del RIU. La cobertura se apoya en pruebas automáticas de reglas y una revisión manual en navegador con datos ficticios.')
 heading('Correcciones trabajadas desde la Evaluación 2', 2)
 table(['Hallazgo / criterio', 'Cambio aplicado', 'Comprobación'], [
-    ['Cantidad y valor negativos señalados durante la revisión del prototipo.', 'La cantidad admite desde cero y el precio desde un peso; ambos exigen enteros y la lógica rechaza -1 y -1000 al guardar.', '14 casos de reglas y revisión manual.'],
+    ['Cantidad y valor negativos señalados durante la revisión del prototipo.', 'La cantidad admite desde cero y el precio desde un peso; ambos exigen enteros y la lógica rechaza -1 y -1000 al guardar.', '15 casos de reglas aprobados; rechazo manual en formulario.'],
     ['Stock igual a cero debe impedir seleccionar el producto.', 'El producto se deshabilita automáticamente y deja de aparecer como opción de pedido.', 'Pruebas RIU 4 y RIU 6.1.'],
     ['El procesamiento necesita V.B. y destino dependientes.', 'Enviar parte deshabilitado y se habilita al elegir V.B.; Aceptar exige ambas selecciones.', 'Revisión manual del pedido 1002.'],
     ['Productos y pedidos requieren selección única y reglas de edición/eliminación.', 'Se exige una fila, se conserva el historial de uso y se limita la gestión de pedidos al propietario.', 'Pruebas RIU 5, 6.2 y 6.3.'],
-    ['Consistencia visual y uso móvil.', 'Encabezado, navegación y pie compartidos; estilos separados y reglas de diseño móvil.', 'Revisión de código y referencias visuales; falta captura de ejecución móvil.'],
+    ['Consistencia visual y uso móvil.', 'Encabezado, navegación y pie compartidos; estilos separados y reglas de diseño móvil; se añadieron tokens y componentes reutilizables en Figma.', 'Vistas escritorio/móvil revisadas; revisar la captura real en móvil antes de enviar.'],
     ['El prototipo de Evaluación 2 debía evolucionar a código mantenible.', 'HTML, CSS y JavaScript separados, más una compilación autocontenida para abrir sin instalación.', 'Construcción local de dist/sistema-pedidos.html.'],
 ], [2.05, 3.25, 1.45], size=7.7)
 heading('Arquitectura y decisiones', 2)
 table(['Capa', 'Archivos', 'Responsabilidad'], [
     ['Estructura', 'index.html', 'Puntos de montaje, navegación semántica y carga de recursos.'],
-    ['Presentación', 'css/base.css, professional.css, mobile-review.css', 'Estilo común, rediseño visual y adaptación a pantallas estrechas.'],
+    ['Presentación', 'css/base.css, professional.css, mobile-review.css, figma-refresh.css', 'Estilo común, rediseño visual y adaptación a pantallas estrechas.'],
     ['Lógica', 'js/core.js, app.js, app-riu.js, app-features.js, professional.js', 'Reglas del dominio, vistas, validaciones, cálculos, listados y componentes.'],
     ['Distribución', 'build.cjs → dist/sistema-pedidos.html', 'Integra HTML, CSS y JavaScript en un archivo portable.'],
 ], [1.0, 2.55, 3.2], size=7.8)
@@ -339,41 +339,41 @@ heading('3. Plan de pruebas ejecutado', 1)
 para('Verificación compara reglas y salidas del código contra RIU. Validación manual comprueba los flujos visibles con una persona revisora; no se realizó estudio con clientes ni locales. Los casos negativos y de límite que protegen reglas críticas se ejecutaron en las pruebas automatizadas.')
 test_rows = [
     ['P01','RIU 2','Positiva','Login correcto para admin/user; dashboard y opciones del perfil.','Navegación manual correcta.'],
-    ['P02','RIU 2','Negativa/límite','Usuario inexistente, contraseña incorrecta y tercer intento fallido.','14 reglas aprobadas.'],
+    ['P02','RIU 2','Negativa/límite','Usuario inexistente, contraseña incorrecta y tercer intento fallido.','15 reglas aprobadas.'],
     ['P03','RIU 4','Negativa','Formulario vacío, datos de contacto mal formados y línea incompleta.','Reglas automatizadas; formulario vacío rechazado en navegador.'],
-    ['P04','RIU 4','Límite','Cantidad 100 válida; 101, -1 y decimales rechazados; total CLP.','14 reglas aprobadas; cálculo manual 2 × $1.290 = $2.580.'],
+    ['P04','RIU 4','Límite','Cantidad 100 válida; 101, -1 y decimales rechazados; total CLP.','15 reglas aprobadas; cálculo manual 2 × $1.290 = $2.580.'],
     ['P05','RIU 4','Límite','Búsqueda con dos letras sin coincidencias; con tres, encuentra secuencia consecutiva.','14 reglas aprobadas; selección y cálculo manuales.'],
     ['P06','RIU 5','Positiva/negativa','Editar y eliminar pedido propio ingresado; bloquear otro propietario/estado.','Reglas de propiedad aprobadas; flujo visual parcial.'],
-    ['P07','RIU 6.1','Negativa/límite','Cantidad -1, valor -1000 y cantidad cero.','Rechazo manual de negativos y reglas aprobadas.'],
+    ['P07','RIU 6.1','Negativa/límite','Cantidad -1, valor -1000 y cantidad cero.','15 reglas aprobadas; límites negativos cubiertos.'],
     ['P08','RIU 6.2–6.3','Negativa','Proteger precio, cambio de estado y eliminación al existir uso/historial.','Reglas automatizadas aprobadas; CRUD probado manualmente.'],
     ['P09','RIU 7','Negativa','Sin pedido seleccionado; V.B. o destino sin completar.','Selectores y Aceptar bloqueados según paso manual.'],
-    ['P10','RIU 7','Positiva/límite','Sí + Producción aprueba y descuenta una vez; No rechaza sin descontar; Pendiente conserva; stock insuficiente no descuenta parcialmente.','14 reglas aprobadas; aprobación 1002 visible en navegador.'],
+    ['P10','RIU 7','Positiva/límite','Sí + Producción aprueba y descuenta una vez; No rechaza sin descontar; Pendiente conserva; stock insuficiente no descuenta parcialmente.','15 reglas aprobadas; flujo de aprobación registrado en revisión previa.'],
     ['P11','Transversal','Regresión','Búsqueda sin acentos, CSV, escape de fórmulas y comprobante.','Prueba de funcionalidades aprobada.'],
-    ['P12','RIU 1, 8–10','Pendiente','Repetir perfil cruzado desde URL/recarga y capturar vistas móvil/teclado.','Guardas identificadas en código; captura/ejecución adicional pendiente.'],
+    ['P12','RIU 1, 8–10','Pendiente','Completar revisión con teclado/lector, prueba de usuario representativo y capturas reales en escritorio y celular.','Menú y URL directa probados; faltan evidencia de ejecución y prueba con participantes.'],
 ]
 table(['ID','RIU','Tipo','Procedimiento y resultado esperado','Resultado observado'], test_rows,
       [.42,.6,.85,3.45,1.55], size=7.2)
-para('Resultado automatizado al 27-11-2026: 14/14 casos de reglas, prueba de características aprobada, prueba de datos de demostración/transacción aprobada, y 50/50 escenarios sintéticos aprobados tras correcciones. Los 50 casos son simulaciones de código; no son 50 personas.', size=8.0)
-para('Revisión manual en navegador: acceso admin, navegación a Productos, rechazo de negativos, alta/edición/eliminación de producto, acceso user, rechazo de formulario vacío, búsqueda, cálculos, ingreso/detalle de pedido y aprobación del pedido 1002 con destino Producción. La revisión usó una sola sesión de prueba.', size=8.0)
+para('Resultado automatizado verificado el 4-12-2026: 15/15 casos de reglas, pruebas de características, transacciones de demostración y 50/50 escenarios sintéticos aprobados. Los 50 escenarios son simulaciones de código; no son 50 personas.', size=8.0)
+para('Revisión manual en navegador el 4-12-2026: perfil administrador y catálogo con 15 productos; en perfil usuario, el formulario mostró los 15 productos, exigió tres letras para buscar, devolvió cuatro resultados para “tal” y calculó 2 × $1.290 = $2.580 CLP. Se ingresó el pedido ficticio 1001, se comprobó su estado y se eliminó al terminar la prueba. También se solicitó directamente #products sin sesión y después como usuario; en ambos casos el catálogo admin no se mostró. El modo oscuro se comprobó después del ajuste: cifras legibles y texto del botón principal con contraste. No se conserva ese registro de prueba.', size=8.0)
 
 doc.add_page_break()
 heading('4. Evidencia visual y de ejecución', 1)
-para('Las imágenes siguientes son mockups de alta fidelidad del paquete de la Evaluación 2 y documentan la apariencia de las interfaces I02 e I09. Se identifican como referencias de diseño; no sustituyen capturas de la aplicación en ejecución.')
+para('Las figuras 1 y 2 son capturas de los marcos editables del rediseño Figma y documentan las interfaces de ingreso de pedido en escritorio y móvil. Son referencias de diseño; no sustituyen una captura de la aplicación en ejecución.')
 imgrow = doc.add_table(rows=1, cols=2)
 imgrow.alignment = WD_TABLE_ALIGNMENT.CENTER
 imgrow.autofit = False
 for idx, (filename, caption) in enumerate([
-    ('MK-I02-dashboard-admin-escritorio.png','Figura 1. Mockup I02 - Dashboard de administración.'),
-    ('MK-I09-completo-escritorio.png','Figura 2. Mockup I09 - Visto Bueno del pedido.'),
+    (ROOT / 'test-results' / 'figma-ingreso-final.png','Figura 1. Rediseño Figma · ingreso de pedido en escritorio.'),
+    (ROOT / 'test-results' / 'figma-movil-final.png','Figura 2. Rediseño Figma · formulario móvil.'),
 ]):
     cell = imgrow.rows[0].cells[idx]
-    cell.width = Inches(3.35)
+    cell.width = Inches(4.65 if idx == 0 else 2.05)
     cell.text = ''
-    path = MOCKUPS / filename
+    path = filename
     if path.exists():
         p = cell.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.add_run().add_picture(str(path), width=Inches(3.25))
+        p.add_run().add_picture(str(path), width=Inches(4.35 if idx == 0 else 1.45))
     cp = cell.add_paragraph(caption)
     cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cp.paragraph_format.space_after = Pt(0)
@@ -382,7 +382,7 @@ for idx, (filename, caption) in enumerate([
         r.font.size = Pt(7.3)
         r.font.italic = True
         r.font.color.rgb = RGBColor.from_string(MID)
-para('Evidencia manual registrada: test-results/revision-manual.md. La captura del navegador vista durante la revisión confirma el mensaje “Pedido procesado correctamente” y el estado “Aprobado · Producción”. Debe guardarse como archivo e incorporarse al informe final junto con una captura de la vista móvil.', size=8.2)
+para('Evidencia del flujo manual: test-results/revision-manual.md. El registro identifica los datos ficticios, la búsqueda, el cálculo, el pedido temporal y su eliminación. El equipo debe adjuntar además una captura real de la interfaz ejecutándose, en escritorio y móvil, antes del envío final.', size=8.2)
 heading('Fuentes de verificación', 2)
 bullet('tests/acceptance.test.cjs: validaciones de acceso, búsqueda, filas, límites, cálculos, productos, pedidos y stock.')
 bullet('tests/features.test.cjs: búsqueda sin acentos, CSV seguro y comprobante de pedido.')
@@ -411,9 +411,9 @@ para('Leer RIU → relacionar requisito e interfaz → definir resultado esperad
 heading('6. Conclusión y tareas para cerrar la entrega', 1)
 para('La versión local implementa el núcleo funcional de las once interfaces, corrige la entrada de valores negativos y cubre reglas de pedido, stock, selección y procesamiento. La mayor limitación es la arquitectura sin servidor: autenticación, permisos y datos permanecen en el navegador. R10 se marca parcial hasta que exista una capa de autorización de servidor o se justifique el alcance académico aceptado.')
 table(['Pendiente antes de enviar a Educandus', 'Estado'], [
-    ['Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público ya contiene y muestra el código, README, pruebas e informes. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
+    ['Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público contiene el código, README, pruebas e informes. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
     ['Completar contribuciones reales de Jose, Fernando y Matias, acordadas por el equipo; no se asignaron tareas inventadas.', 'Pendiente'],
-    ['Guardar capturas de ejecución de la aplicación en escritorio y celular y sustituir/acompañar los mockups de referencia.', 'Pendiente'],
+    ['Guardar capturas reales de la aplicación en ejecución, en escritorio y celular, y anexarlas al informe; las figuras actuales son vistas de Figma.', 'Pendiente'],
     ['Probar con teclado y realizar una prueba de usuario representativo si el equipo alcanza a organizarla; no reportar los 50 escenarios sintéticos como personas.', 'Pendiente'],
     ['Revisar informe, URL y código final con el grupo y entregar DOCX + PDF + repositorio dentro del plazo.', 'Pendiente'],
 ], [5.8,1.0], size=7.8)

@@ -3,6 +3,7 @@ const storage=(()=>{const memory=new Map();let available=true;try{window.localSt
 
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=v=>'$'+Number(v).toLocaleString('es-CL'),KEY='supermercado-pedidos-v1';
 let db;try{db=JSON.parse(storage.getItem(KEY))||Core.initial();}catch{db=Core.initial();}
+const CATALOG_MIGRATION='pedidos-catalogo-2026-12-v1';if(storage.getItem(CATALOG_MIGRATION)!=='done'){Core.migrateCatalog(db);storage.setItem(KEY,JSON.stringify(db));storage.setItem(CATALOG_MIGRATION,'done');}
 let user=null,view='home',selected=null,editId=null,rows=[],customer={},dirty=false,modalAction=null,focusBefore=null;
 const users={admin:{password:'Admin123',role:'admin',name:'Administrador'},user:{password:'User123',role:'user',name:'Usuario'}};
 document.body.classList.toggle('dark',storage.getItem('pedidos-theme')==='dark');

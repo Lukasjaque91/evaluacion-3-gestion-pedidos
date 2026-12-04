@@ -4,8 +4,8 @@ const root = __dirname;
 let html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const baseCss = fs.readFileSync(path.join(root, 'css/base.css'), 'utf8');
 html = html.replace('<link rel="stylesheet" href="css/base.css?v=20261127-3">', `<style>\n${baseCss}\n</style>`);
-for (const name of ['professional.css', 'mobile-review.css']) {
-  const link = `<link rel="stylesheet" href="css/${name}?v=20261127-3">`;
+for (const name of ['professional.css', 'mobile-review.css', 'figma-refresh.css']) {
+  const link = new RegExp(`<link rel="stylesheet" href="css/${name}(?:\\?[^\\\"]*)?">`);
   const css = fs.readFileSync(path.join(root, 'css', name), 'utf8');
   html = html.replace(link, `<style>\n${css}\n</style>`);
 }

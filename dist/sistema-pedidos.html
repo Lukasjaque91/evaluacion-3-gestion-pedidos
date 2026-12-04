@@ -33,10 +33,138 @@ html{scroll-padding-top:150px}#main,#message{scroll-margin-top:150px}.mobile-cel
   .list-tools label:first-child{min-width:0;width:100%}.cards .metric-label{overflow-wrap:anywhere}
 }
 
+</style><style>
+:root{
+  --bg:#f3f7f4;
+  --surface:#ffffff;
+  --text:#20372d;
+  --muted:#5b7064;
+  --border:#dce7df;
+  --green:#176044;
+  --deep:#103e30;
+  --accent:#176044;
+  --soft:#eaf4ed;
+  --error:#a63d34;
+  --warm:#f4ebd8;
+}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px;letter-spacing:.01em}
+header{background:var(--surface);color:var(--text);box-shadow:0 1px 0 var(--border)}
+.top{min-height:76px;padding:14px 30px}
+.brand{display:flex;align-items:center;gap:11px;font-size:17px;letter-spacing:-.35px;color:var(--deep)}
+.brand small{font-size:9px;letter-spacing:1.45px;color:var(--muted);margin-top:4px}
+.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--green);box-shadow:0 5px 12px #17604424}
+.brand-mark svg{width:22px;height:22px}
+.tools{gap:9px}
+.tools button{min-height:38px;padding:8px 13px;border-color:var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:12px}
+.tools .badge{background:var(--soft);color:var(--deep);border:1px solid #d7e8dc}
+nav{background:var(--surface);border-top:1px solid var(--border)}
+.nav-inner{min-height:50px;gap:4px}
+nav a{display:inline-flex;align-items:center;color:var(--muted);font-size:12px;font-weight:650;padding:13px 18px;border-bottom:2px solid transparent}
+nav a:hover{background:var(--soft);color:var(--deep)}
+nav a.active{background:var(--soft);color:var(--deep);border-color:var(--green)}
+main{max-width:1280px;padding:30px 30px 46px}
+h1{font-size:30px;line-height:1.18;letter-spacing:-.9px;color:var(--text)}
+h2{font-size:17px;letter-spacing:-.25px;color:var(--text)}
+.eyebrow{font-size:10px;letter-spacing:1.35px;color:var(--green);font-weight:750}
+.muted{color:var(--muted);line-height:1.65}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;box-shadow:0 5px 18px #183b2408}
+button,.btn{border-radius:10px;min-height:42px;font-size:12px;font-weight:650;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover,.btn:hover{filter:none;box-shadow:0 0 0 3px #17604414}
+.primary{background:var(--green);border-color:var(--green);box-shadow:0 3px 8px #17604420}
+.primary:hover,.btn.primary:hover{background:var(--deep)}
+.danger{color:var(--error);border-color:#e7c3bf;background:#fffafa}
+input,select{border:1px solid var(--border);border-radius:10px;min-height:42px;background:var(--surface);color:var(--text);font-size:13px;padding:9px 12px}
+input::placeholder{color:#7b8b81}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #17604416}
+label{font-size:11px;font-weight:650;color:var(--text);gap:7px}
+.grid{gap:16px}
+.actions{gap:10px;flex-wrap:wrap}
+.cards{gap:14px;margin:22px 0}
+.cards .panel{padding:20px;border-radius:14px}
+.metric{font-size:30px;font-weight:730;letter-spacing:-1px;color:var(--deep)}
+.metric-label{font-size:11px;font-weight:650;color:var(--muted)}
+.metric-note{font-size:10px;color:var(--muted)}
+.metric-icon{background:var(--soft);color:var(--green);border-radius:10px;padding:8px}
+.hero-panel{background:linear-gradient(112deg,#103e30 0%,#176044 72%,#277451 100%);border:1px solid #15563e;border-radius:18px;padding:30px 32px;box-shadow:0 12px 28px #103e301a}
+.hero-panel .eyebrow{color:#b7dfc6}
+.hero-panel h1{font-size:31px;color:#fff}
+.hero-panel p{color:#e0eee4}
+.hero-panel .btn{min-height:44px;background:#fff;color:var(--deep);border-color:#fff}
+.dashboard-section{gap:16px}
+.dashboard-section .panel{padding:22px}
+.distribution{height:10px;background:var(--bg);margin:18px 0}
+.distribution-legend{gap:12px;font-size:10px;color:var(--muted)}
+.quick-links{gap:8px}
+.quick-links .btn{justify-content:space-between;border-color:var(--border);background:var(--surface);color:var(--text)}
+.list-tools{padding:14px;border:1px solid var(--border);background:#f7faf8;border-radius:14px;gap:10px}
+.list-tools input,.list-tools select{background:var(--surface)}
+.list-tools p{font-size:11px;color:var(--muted)}
+.table-wrap{border:1px solid var(--border);border-radius:13px;background:var(--surface)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{background:#f4f8f5;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.75px;text-transform:uppercase}
+th,td{padding:13px 15px;border-bottom:1px solid #edf2ee}
+td{font-size:12px;color:var(--text)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f5faf6}
+.selected{background:#edf6f0}
+.badge{border:1px solid #d9eadf;background:var(--soft);color:var(--deep);border-radius:20px;padding:5px 10px;font-size:10px;font-weight:700}
+.status-approved{background:#e8f4eb;color:#205d3d;border-color:#d5e8da}
+.status-pending{background:#fff4db;color:#76510e;border-color:#f1e3c2}
+.status-rejected{background:#fbece9;color:#8e3b31;border-color:#efd5d1}
+.status-new{background:#edf2fa;color:#365987;border-color:#dbe4f0}
+.notice{border:1px solid var(--border);border-left:3px solid var(--green);border-radius:10px;background:var(--surface);font-size:12px}
+.notice.error{border-left-color:var(--error)}
+.total{background:var(--soft);border:1px solid #d8eade;border-radius:12px;padding:15px 17px;color:var(--deep);font-weight:700;font-size:18px}
+.total input{background:var(--surface);font-size:18px;font-weight:700;color:var(--deep)}
+.step{gap:10px;margin:12px 0 20px;font-size:11px}
+.step span{padding:9px 14px;border:1px solid var(--border);border-radius:22px;background:var(--surface)}
+.detail-row td input[type=search]{width:100%;min-width:210px}
+.form-heading{gap:10px}
+.form-heading span{width:26px;height:26px;border-radius:9px;background:var(--soft);color:var(--deep)}
+.view-meta{margin-bottom:18px;gap:12px;font-size:10px;color:var(--muted)}
+.demo-tag{border-color:var(--border);background:var(--surface);border-radius:20px}
+.empty-help{padding:24px;color:var(--muted)}
+footer{background:var(--surface);border-top:1px solid var(--border);color:var(--muted);padding:22px 30px;font-size:11px}
+footer .spread{max-width:1220px;margin:auto;gap:24px}
+footer .links{gap:14px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--green);text-decoration:underline}
+footer small{font-size:10px}
+dialog{border-radius:18px;padding:26px;border:1px solid var(--border);box-shadow:0 24px 90px #102c2440}
+dialog::backdrop{background:#102c2480;backdrop-filter:blur(3px)}
+.login-layout{border:1px solid var(--border);border-radius:20px;box-shadow:0 18px 48px #173c2710}
+.login-story{background:linear-gradient(145deg,#103e30,#176044);padding:42px}
+.login-story h2{font-size:36px}
+.login-story .mini-order{border-radius:14px;transform:none}
+.login-layout .login{padding:40px 34px}
+.login-layout .stack{gap:16px}
+.demo-access{border-top:1px solid var(--border)}
+.demo-buttons button{font-size:11px}
+.recent-orders button{min-height:54px;border-color:var(--border);border-radius:11px}
+.recent-orders strong{font-size:12px}
+.recent-orders span{font-size:11px;color:var(--muted)}
+body.dark{--bg:#101b15;--surface:#18271f;--text:#eef5ef;--muted:#b2c4b7;--border:#385144;--green:#4da47a;--deep:#d9f3e2;--accent:#4da47a;--soft:#233d2e;--error:#ffaaa0;--warm:#42371f}
+body.dark .hero-panel{background:linear-gradient(112deg,#0d3024,#17573c 72%,#206448)}
+body.dark .hero-panel .btn{color:#103e30}
+body.dark .tools .badge,body.dark nav a.active{color:#d9f3e2}
+body.dark .list-tools,body.dark th{background:#1c3025}
+body.dark tbody tr:hover,body.dark .selected{background:#213b2c}
+body.dark .danger{background:#2b201f}
+body.dark .status-approved{background:#224531;color:#b7e3c5}
+body.dark .status-pending{background:#493c20;color:#f3d58c}
+body.dark .status-rejected{background:#482b28;color:#f1b5ae}
+body.dark .status-new{background:#293850;color:#bdd0ee}
+body.dark .login-story{background:linear-gradient(145deg,#0d3024,#17573c)}
+@media(max-width:900px){.top{padding-right:22px;padding-left:22px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:26px 22px 36px}.dashboard-section{grid-template-columns:1fr}}
+@media(max-width:640px){.top{min-height:64px;padding:10px 14px;gap:8px}.brand{gap:8px;font-size:13px}.brand small{font-size:8px}.brand-mark{width:34px;height:34px;border-radius:10px}.tools{gap:5px}.tools button{min-height:36px;padding:6px 9px;font-size:10px}.tools .badge{display:none}.nav-inner{padding:0 8px}.nav-inner a{padding:11px 12px;font-size:11px}.menu-toggle{min-height:38px;padding:6px 12px;font-size:11px}main{padding:20px 14px 28px}h1{font-size:25px}.panel{padding:17px;border-radius:14px}.hero-panel{padding:21px;border-radius:15px}.hero-panel h1{font-size:25px}.cards{gap:9px;margin:16px 0}.cards .panel{padding:14px}.metric{font-size:24px}.metric-label{font-size:10px}.metric-note{font-size:9px}.view-meta{font-size:9px}.view-meta time{display:none}.login-layout{margin:8px auto;border-radius:16px}.login-story{padding:22px}.login-story h2{font-size:25px}.login-layout .login{padding:22px}.actions button{flex:1}.table-wrap{border-radius:11px}.detail-row td input[type=search]{min-width:0}footer{padding:18px 14px}footer .spread{display:grid;gap:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head><body><a class="skip" href="#main">Saltar al contenido</a><header id="header"></header><main id="main" tabindex="-1"></main><footer id="footer"></footer><dialog id="modal" aria-labelledby="modalTitle"></dialog><script>
 (function(root){
 'use strict';
-const initial=()=>({products:[{id:101,name:'Tallarines 400 g',qty:150,price:1290,enabled:true},{id:102,name:'Leche entera 1 L',qty:160,price:1190,enabled:true},{id:103,name:'Arroz grado 1 kg',qty:145,price:1590,enabled:true},{id:104,name:'Aceite maravilla 1 L',qty:130,price:2990,enabled:true},{id:105,name:'Tallo de apio',qty:125,price:990,enabled:true},{id:106,name:'Tallo de perejil',qty:120,price:790,enabled:true},{id:107,name:'Tallo de brócoli',qty:115,price:890,enabled:true}],orders:[],nextProduct:108,nextOrder:1001});
+const extraProducts=[{id:108,name:'Azúcar granulada 1 kg',qty:100,price:1190,enabled:true},{id:109,name:'Harina sin polvos 1 kg',qty:100,price:990,enabled:true},{id:110,name:'Café instantáneo 170 g',qty:80,price:4990,enabled:true},{id:111,name:'Té negro 100 bolsas',qty:90,price:2990,enabled:true},{id:112,name:'Detergente líquido 3 L',qty:60,price:5990,enabled:true},{id:113,name:'Papel higiénico 12 rollos',qty:70,price:4490,enabled:true},{id:114,name:'Huevos 12 unidades',qty:90,price:3490,enabled:true},{id:115,name:'Yogur natural 1 L',qty:100,price:1690,enabled:true}];
+const initial=()=>({products:[{id:101,name:'Tallarines 400 g',qty:150,price:1290,enabled:true},{id:102,name:'Leche entera 1 L',qty:160,price:1190,enabled:true},{id:103,name:'Arroz grado 1 kg',qty:145,price:1590,enabled:true},{id:104,name:'Aceite maravilla 1 L',qty:130,price:2990,enabled:true},{id:105,name:'Tallo de apio',qty:125,price:990,enabled:true},{id:106,name:'Tallo de perejil',qty:120,price:790,enabled:true},{id:107,name:'Tallo de brócoli',qty:115,price:890,enabled:true},...extraProducts.map(p=>({...p}))],orders:[],nextProduct:116,nextOrder:1001});
+function migrateCatalog(db){const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim(),names=new Set(db.products.map(p=>normalize(p.name))),ids=new Set(db.products.map(p=>p.id));let next=Math.max(108,Number(db.nextProduct)||108,...[...ids].map(id=>Number(id)+1));for(const source of extraProducts){if(names.has(normalize(source.name)))continue;let id=source.id;if(ids.has(id)){id=next;while(ids.has(id))id++;}db.products.push({...source,id});ids.add(id);names.add(normalize(source.name));next=Math.max(next,id+1);}db.nextProduct=Math.max(next,...[...ids].map(id=>Number(id)+1));return db;}
 function runValid(value){if(!/^\d{1,3}(\.\d{3}){2}-[0-9K]$/.test(value))return false;const s=value.replace(/[.-]/g,'');let sum=0,m=2;for(const c of s.slice(0,-1).split('').reverse()){sum+=Number(c)*m;m=m===7?2:m+1;}const n=11-sum%11;return s.at(-1)===(n===11?'0':n===10?'K':String(n));}
 function used(db,id){return db.orders.some(o=>o.items.some(i=>i.productId===id));}
 function contactErrors(c){const e={};if(!c.name?.trim()||c.name.length>255||!/^\p{L}[\p{L}\p{M}\s'-]*$/u.test(c.name.trim()))e.name='Ingresa un nombre de solo texto, hasta 255 caracteres.';if(!c.run||c.run.length>255||!runValid(c.run))e.run='Ingresa un RUN válido con puntos, guion y K mayúscula, por ejemplo 12.345.678-5.';if(!/^\+?\d{6,12}$/.test(c.phone||''))e.phone='Ingresa código de país y número, hasta 12 dígitos (ejemplo +56987654321).';if(!/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(c.email||''))e.email='Ingresa un correo con formato nombre@dominio.cl.';if(!c.address?.trim()||c.address.length>255)e.address='Ingresa una dirección de hasta 255 caracteres.';return e;}
@@ -50,7 +178,7 @@ function saveOrder(db,c,rows,owner,id){const errors=contactErrors(c);if(Object.k
 function removeOrder(db,id,owner){const o=db.orders.find(o=>o.id===id);if(!o||o.owner!==owner||o.status!=='Ingresado')throw Error('Solo puedes eliminar tus pedidos ingresados.');db.orders=db.orders.filter(o=>o.id!==id);}
 function process(db,id,vb,destination){const o=db.orders.find(o=>o.id===id);if(!o||!['Ingresado','Pendiente'].includes(o.status)||!['Sí','No','Pendiente'].includes(vb)||!['Producción','Bodega'].includes(destination))throw Error('Selecciona V.B. y un destino válido para continuar.');if(vb==='Sí'){for(const i of o.items){const p=db.products.find(p=>p.id===i.productId);if(!p||!p.enabled||p.qty<i.qty)throw Error('Stock insuficiente o producto deshabilitado. Revisa los productos antes de aprobar.');}for(const i of o.items){const p=db.products.find(p=>p.id===i.productId);p.qty-=i.qty;if(!p.qty)p.enabled=false;}}Object.assign(o,{vb,destination,status:vb==='No'?'Rechazado':vb==='Pendiente'?'Pendiente':'Aprobado',processed:new Date().toISOString()});}
 function loginAttempt(accounts,state,name,password,now=Date.now()){if(state.until>now)return {ok:false,state,blocked:true,message:'Cuenta bloqueada temporalmente.'};const base=state.until?{count:0,until:0}:state;if(!Object.hasOwn(accounts,name)||accounts[name].password!==password){const count=(base.count||0)+1;return {ok:false,state:{count,until:count>=3?now+60000:0},blocked:count>=3,message:!Object.hasOwn(accounts,name)?'Usuario inexistente.':'Contraseña incorrecta.'};}return {ok:true,state:{count:0,until:0},blocked:false};}
-const api={initial,runValid,used,contactErrors,product,removeProduct,saveOrder,removeOrder,process,blankRow,populated,removeBlank,search,loginAttempt};if(typeof module!=='undefined')module.exports=api;else root.Core=api;
+const api={initial,migrateCatalog,runValid,used,contactErrors,product,removeProduct,saveOrder,removeOrder,process,blankRow,populated,removeBlank,search,loginAttempt};if(typeof module!=='undefined')module.exports=api;else root.Core=api;
 })(globalThis);
 
 </script><script>
@@ -64,7 +192,7 @@ function login(){$('#main').innerHTML=`<section class="panel login"><div class="
 function products(){$('#content').innerHTML=`<div class="eyebrow">ADMINISTRACIÓN / CATÁLOGO</div><h1>Productos</h1><p class="muted">Selecciona un producto para editarlo o eliminarlo.</p><section class="panel"><h2>Catálogo</h2><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Producto Número</th><th>Nombre</th><th>Cantidad</th><th>Valor</th><th>Estado</th></tr></thead><tbody>${db.products.map(p=>`<tr><td><input type="checkbox" name="selection" value="${p.id}" aria-label="Seleccionar ${esc(p.name)}"></td><td>${p.id}</td><td>${esc(p.name)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td><span class="badge">${p.enabled?'✓ Habilitado':'⊘ Deshabilitado'}</span></td></tr>`).join('')||'<tr><td colspan="6">No hay productos.</td></tr>'}</tbody></table></div><div class="actions"><button id="addProduct" class="primary">Ingresar</button><button id="editProduct">Editar</button><button id="deleteProduct" class="danger">Eliminar</button></div></section>`;bindSelection();$('#addProduct').onclick=()=>go('product');$('#editProduct').onclick=()=>{if(needSelected())go('product',selected);};$('#deleteProduct').onclick=()=>{if(!needSelected())return;if(Core.used(db,selected)){modal('Producto en uso','No se puede eliminar porque tiene pedidos o histórico asociados.');return;}const id=selected;modal('Eliminar producto','¿Confirmas la eliminación del producto seleccionado?',()=>{Core.removeProduct(db,id);save();go('products',null,true);tell('Producto eliminado.');},'Eliminar');};}
 function productForm(){const p=db.products.find(p=>p.id===editId),inUse=p&&Core.used(db,p.id),locked=p&&(inUse||!p.enabled);$('#content').innerHTML=`<div class="eyebrow">PRODUCTOS / ${p?'EDITAR':'INGRESAR'}</div><h1>${p?'Editar':'Ingresar'} Producto</h1><form id="productForm" class="panel" novalidate><div class="grid">${field('productNumber','Producto Número',p?.id||db.nextProduct,'text','readonly')}${field('name','Nombre',p?.name||'','text','required maxlength="255"')}${field('qty','Cantidad',p?.qty??0,'number','required min="0" step="1" inputmode="numeric"')}${field('price','Valor (CLP)',p?.price||'','number',`required min="1" step="1" inputmode="numeric" ${locked?'readonly':''}`)}<label>Estado<select name="enabled"><option value="true">Habilitado</option><option value="false">Deshabilitado</option></select></label><p class="help">Cantidad 0 fuerza Deshabilitado.${locked?' Valor bloqueado por estado o uso.':''}${inUse?' No se permite deshabilitar manualmente mientras esté en uso.':''}</p></div><div class="actions"><button type="button" id="backProduct">← Volver</button><button type="button" id="clearProduct">Borrar</button><button class="primary">Guardar</button></div></form>`;const f=$('#productForm');f.elements.enabled.value=String(p?.enabled??false);const update=()=>{const zero=f.elements.qty.value!==''&&Number(f.elements.qty.value)===0;if(zero)f.elements.enabled.value='false';else if(inUse)f.elements.enabled.value='true';f.elements.enabled.disabled=zero||Boolean(inUse);};update();f.oninput=()=>{dirty=true;update();};f.onchange=()=>{dirty=true;update();};$('#backProduct').onclick=()=>modal('Volver a Productos','Se cerrará el formulario. Los cambios sin guardar se perderán.',()=>go('products',null,true),'Volver');$('#clearProduct').onclick=()=>modal('Borrar formulario','Se borrarán los campos editables. Se conservarán el número y los valores bloqueados.',()=>{f.elements.name.value='';f.elements.qty.value=0;if(!locked)f.elements.price.value='';dirty=true;update();},'Borrar');f.onsubmit=e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(f));data.enabled=f.elements.enabled.value;Core.product(db,data,editId);save();go('products',null,true);tell('Producto guardado.');}catch(err){f.querySelectorAll('input[required]').forEach(i=>i.setAttribute('aria-invalid',String(!i.checkValidity())));showErrors(err,f);}};}
 function orderForm(){const o=db.orders.find(o=>o.id===editId&&o.owner===user.username&&o.status==='Ingresado');if(editId&&!o){go('orders',null,true);return;}rows=o?o.items.map(i=>({...i,query:i.name})):[];while(rows.length<5)rows.push(Core.blankRow());$('#content').innerHTML=`<div class="eyebrow">PEDIDOS / ${o?'EDITAR':'INGRESO'}</div><h1>${o?'Editar pedido N° '+o.id:'Ingreso de pedido'}</h1><p class="muted">Completa los datos y al menos un producto. Las filas completamente vacías no se envían.</p><form id="orderForm" class="panel" novalidate><h2>Datos del cliente</h2><div class="grid">${field('name','Nombre completo',o?.customer.name,'text','required maxlength="255"')}${field('run','RUN',o?.customer.run,'text','required maxlength="255" placeholder="12.345.678-5"')}${field('phone','Teléfono',o?.customer.phone,'tel','required maxlength="13" placeholder="+56987654321"')}${field('email','Correo electrónico',o?.customer.email,'email','required')}${field('address','Dirección',o?.customer.address,'text','required maxlength="255"')}</div><h2 style="margin-top:28px">Detalle pedido</h2><div class="actions"><button type="button" id="addRow">+ Agregar fila</button><button type="button" id="removeBlank">− Eliminar fila vacía</button></div><p class="help">Busca desde 3 letras consecutivas. Cantidad de 1 a 100. Eliminar fila conserva los productos ingresados y al menos una fila vacía.</p><div class="table-wrap" id="detailWrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody id="orderRows"></tbody></table></div><label class="total">Total<input id="total" readonly aria-label="Total del pedido" value="$0"></label><div class="actions"><button type="button" id="clearOrder">Borrar</button><button class="primary">${o?'Guardar cambios':'Enviar pedido'}</button></div></form>`;renderRows();$('#orderForm').oninput=()=>dirty=true;$('#addRow').onclick=()=>{rows.push(Core.blankRow());dirty=true;renderRows();};$('#removeBlank').onclick=()=>{Core.removeBlank(rows);dirty=true;renderRows();tell('Se eliminan solo filas vacías; los productos ingresados se conservan.');};$('#clearOrder').onclick=()=>modal('Borrar pedido','Se vaciarán los datos del cliente y todas las filas.',()=>{const f=$('#orderForm');f.querySelectorAll('.grid input').forEach(i=>i.value='');rows=Array.from({length:5},Core.blankRow);dirty=true;renderRows();},'Borrar');$('#orderForm').onsubmit=e=>{e.preventDefault();try{const c=Object.fromEntries(new FormData(e.target));Core.saveOrder(db,c,rows,user.username,editId);save();go('orders',null,true);tell('Pedido ingresado correctamente.');}catch(err){e.target.querySelectorAll('.detail-row').forEach((tr,i)=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId)),invalid=Core.populated(r)&&(!p||!p.enabled||!Number.isInteger(Number(r.qty))||Number(r.qty)<1||Number(r.qty)>100||Number(r.qty)>(p?.qty||0));tr.querySelectorAll('input:not([readonly]),select').forEach(x=>x.setAttribute('aria-invalid',String(invalid)));});showErrors(err,e.target);}};}
-function renderRows(){$('#orderRows').innerHTML=rows.map((r,i)=>{const p=db.products.find(p=>p.id===Number(r.productId)),results=Core.search(db,r.query||p?.name||'');return `<tr class="detail-row"><td><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.qty)}" data-qty="${i}" aria-label="Cantidad fila ${i+1}"></td><td><label class="help">Buscar producto<input type="search" data-search="${i}" value="${esc(r.query||p?.name||'')}" placeholder="Escribe al menos 3 letras" aria-label="Buscar producto fila ${i+1}"></label><select data-product="${i}" aria-label="Producto fila ${i+1}"><option value="">${results.length?'Selecciona un producto':'Escribe 3 letras para buscar'}</option>${results.map(p=>`<option value="${p.id}" ${p.id===Number(r.productId)?'selected':''}>${esc(p.name)} · stock ${p.qty}</option>`).join('')}</select><span class="help" data-search-status="${i}" role="status"></span></td><td><input readonly value="${money(p?.price||0)}" aria-label="Valor unitario fila ${i+1}" data-unit="${i}"></td><td><input readonly value="${money((p?.price||0)*Number(r.qty||0))}" aria-label="Valor venta fila ${i+1}" data-line="${i}"></td></tr>`;}).join('');$('#detailWrap').classList.toggle('long-detail',rows.length>10);const calc=i=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId));document.querySelector(`[data-unit="${i}"]`).value=money(p?.price||0);document.querySelector(`[data-line="${i}"]`).value=money((p?.price||0)*Number(r.qty||0));updateTotal();};document.querySelectorAll('[data-qty]').forEach(el=>el.oninput=()=>{rows[el.dataset.qty].qty=el.value;dirty=true;calc(el.dataset.qty);});document.querySelectorAll('[data-search]').forEach(el=>el.oninput=()=>{const i=el.dataset.search,r=rows[i];r.query=el.value;r.productId='';dirty=true;const results=Core.search(db,el.value),s=document.querySelector(`[data-product="${i}"]`);s.innerHTML='<option value="">Selecciona un producto</option>'+results.map(p=>`<option value="${p.id}">${esc(p.name)} · stock ${p.qty}</option>`).join('');document.querySelector(`[data-search-status="${i}"]`).textContent=el.value.trim().length<3?'Escribe al menos 3 letras.':results.length?results.length+' resultados.':'Sin coincidencias.';calc(i);});document.querySelectorAll('[data-product]').forEach(el=>el.onchange=()=>{rows[el.dataset.product].productId=el.value;dirty=true;calc(el.dataset.product);});updateTotal();}
+function renderRows(){const available=()=>db.products.filter(product=>product.enabled&&product.qty>0);$('#orderRows').innerHTML=rows.map((r,i)=>{const p=db.products.find(p=>p.id===Number(r.productId)),query=r.query||p?.name||'',results=query?Core.search(db,query):available();return `<tr class="detail-row"><td><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.qty)}" data-qty="${i}" aria-label="Cantidad fila ${i+1}"></td><td><label class="help">Buscar producto<input type="search" data-search="${i}" value="${esc(query)}" placeholder="Buscar o seleccionar del catálogo" aria-label="Buscar producto fila ${i+1}"></label><select data-product="${i}" aria-label="Producto fila ${i+1}"><option value="">${results.length?'Selecciona un producto':'Escribe 3 letras para buscar'}</option>${results.map(p=>`<option value="${p.id}" ${p.id===Number(r.productId)?'selected':''}>${esc(p.name)} · stock ${p.qty}</option>`).join('')}</select><span class="help" data-search-status="${i}" role="status">${query?'':results.length+' productos disponibles.'}</span></td><td><input readonly value="${money(p?.price||0)}" aria-label="Valor unitario fila ${i+1}" data-unit="${i}"></td><td><input readonly value="${money((p?.price||0)*Number(r.qty||0))}" aria-label="Valor venta fila ${i+1}" data-line="${i}"></td></tr>`;}).join('');$('#detailWrap').classList.toggle('long-detail',rows.length>10);const calc=i=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId));document.querySelector(`[data-unit="${i}"]`).value=money(p?.price||0);document.querySelector(`[data-line="${i}"]`).value=money((p?.price||0)*Number(r.qty||0));updateTotal();};document.querySelectorAll('[data-qty]').forEach(el=>el.oninput=()=>{rows[el.dataset.qty].qty=el.value;dirty=true;calc(el.dataset.qty);});document.querySelectorAll('[data-search]').forEach(el=>el.oninput=()=>{const i=el.dataset.search,r=rows[i],term=el.value.trim();r.query=el.value;r.productId='';dirty=true;const results=term?Core.search(db,term):available(),s=document.querySelector(`[data-product="${i}"]`);s.innerHTML=`<option value="">${term&&term.length<3?'Escribe 3 letras para buscar':'Selecciona un producto'}</option>`+results.map(p=>`<option value="${p.id}">${esc(p.name)} · stock ${p.qty}</option>`).join('');document.querySelector(`[data-search-status="${i}"]`).textContent=!term?results.length+' productos disponibles.':term.length<3?'Escribe al menos 3 letras.':results.length?results.length+' resultados.':'Sin coincidencias.';calc(i);});document.querySelectorAll('[data-product]').forEach(el=>el.onchange=()=>{rows[el.dataset.product].productId=el.value;dirty=true;calc(el.dataset.product);});updateTotal();}
 function updateTotal(){const total=rows.reduce((a,r)=>a+(db.products.find(p=>p.id===Number(r.productId))?.price||0)*Number(r.qty||0),0);if($('#total'))$('#total').value=money(Number.isFinite(total)?total:0);}
 function orderList(){const admin=user.role==='admin',list=db.orders.filter(o=>admin||o.owner===user.username);$('#content').innerHTML=`<div class="eyebrow">${admin?'ADMINISTRACIÓN / PASO 1 DE 2':'PEDIDOS / CONSULTA'}</div><h1>${admin?'Procesamiento de Pedido':'Pedido Ingresado'}</h1><p class="muted">Selecciona una sola fila para continuar.</p><section class="panel"><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Número Pedido</th><th>Nombre completo</th><th>Correo</th><th>Teléfono</th><th>Total</th><th>Estado</th></tr></thead><tbody>${list.map(o=>`<tr><td><input type="checkbox" name="selection" value="${o.id}" aria-label="Seleccionar pedido ${o.id}"></td><td>${o.id}</td><td>${esc(o.customer.name)}</td><td>${esc(o.customer.email)}</td><td>${esc(o.customer.phone)}</td><td>${money(o.total)}</td><td><span class="badge">${esc(o.status)}${o.destination?' · '+esc(o.destination):''}</span></td></tr>`).join('')||'<tr><td colspan="7">Todavía no hay pedidos.</td></tr>'}</tbody></table></div><div class="actions">${admin?'<button id="processOrder" class="primary">Procesar →</button>':'<button id="editOrder">Editar</button><button id="deleteOrder" class="danger">Eliminar</button><button class="primary" data-go="order">+ Nuevo pedido</button>'}<button id="detailOrder">Ver detalle</button></div></section>`;bindSelection();const choose=()=>{if(!needSelected())return null;const o=db.orders.find(o=>o.id===selected),allowed=admin?['Ingresado','Pendiente']:['Ingresado'];if(!allowed.includes(o.status)){tell('El pedido ya fue procesado y no permite esta acción.',true);return null;}return o;};$('#detailOrder').onclick=()=>{if(!needSelected())return;const o=db.orders.find(o=>o.id===selected);modal('Detalle del pedido N° '+o.id,o.customer.address+' · '+o.items.map(i=>i.qty+' × '+i.name+' ('+money(i.price)+')').join(' · ')+' · Total: '+money(o.total)+' · '+o.status);};if(admin)$('#processOrder').onclick=()=>{const o=choose();if(o)go('review',o.id);};else{$('#editOrder').onclick=()=>{const o=choose();if(o)go('order',o.id);};$('#deleteOrder').onclick=()=>{const o=choose();if(o)modal('Eliminar pedido N° '+o.id,'¿Confirmas la eliminación del pedido?',()=>{Core.removeOrder(db,o.id,user.username);save();go('orders',null,true);tell('Pedido eliminado.');},'Eliminar');};}}
 function review(){const o=db.orders.find(o=>o.id===editId&&['Ingresado','Pendiente'].includes(o.status));if(!o){go('processing',null,true);return;}$('#content').innerHTML=`<div class="eyebrow">PROCESAMIENTO / PASO 2 DE 2</div><h1>Visto Bueno · Pedido N° ${o.id}</h1><div class="step"><span>✓ 1. Selección</span><span>2. Visto Bueno</span></div><form id="reviewForm" class="panel"><h2>Datos del cliente</h2><div class="grid">${Object.entries({name:'Nombre completo',run:'RUN',phone:'Teléfono',email:'Correo',address:'Dirección'}).map(([k,v])=>field(k,v,o.customer[k],'text','readonly')).join('')}</div><div class="table-wrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${i.qty}</td><td>${esc(i.name)}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table></div><label class="total">Total<input readonly value="${money(o.total)}"></label><div class="grid"><label>V.B.<select name="vb" required><option value="">Selecciona</option><option>Sí</option><option>No</option><option>Pendiente</option></select></label><label>Enviar<select name="destination" required disabled><option value="">Selecciona destino</option><option>Producción</option><option>Bodega</option></select></label></div><p class="help">Selecciona V.B. para habilitar Enviar y completa ambos selectores para habilitar Aceptar.</p><div class="actions"><button type="button" id="backReview">← Volver</button><button id="accept" class="primary" disabled>Aceptar</button></div></form>`;$('#backReview').onclick=()=>go('processing');const form=$('#reviewForm'),vb=form.elements.namedItem('vb'),destination=form.elements.namedItem('destination');const syncReview=()=>{dirty=true;destination.disabled=!vb.value;if(!vb.value)destination.value='';$('#accept').disabled=!vb.value||!destination.value;};vb.addEventListener('input',syncReview);vb.addEventListener('change',syncReview);destination.addEventListener('input',syncReview);destination.addEventListener('change',syncReview);syncReview();form.onsubmit=e=>{e.preventDefault();try{Core.process(db,o.id,e.target.elements.vb.value,e.target.elements.destination.value);save();go('processing',null,true);tell('Pedido procesado correctamente.');}catch(err){showErrors(err,e.target);}};}
@@ -118,6 +246,7 @@ render();
 </script></body></html>
 +Number(v).toLocaleString('es-CL'),KEY='supermercado-pedidos-v1';
 let db;try{db=JSON.parse(storage.getItem(KEY))||Core.initial();}catch{db=Core.initial();}
+const CATALOG_MIGRATION='pedidos-catalogo-2026-12-v1';if(storage.getItem(CATALOG_MIGRATION)!=='done'){Core.migrateCatalog(db);storage.setItem(KEY,JSON.stringify(db));storage.setItem(CATALOG_MIGRATION,'done');}
 let user=null,view='home',selected=null,editId=null,rows=[],customer={},dirty=false,modalAction=null,focusBefore=null;
 const users={admin:{password:'Admin123',role:'admin',name:'Administrador'},user:{password:'User123',role:'user',name:'Usuario'}};
 document.body.classList.toggle('dark',storage.getItem('pedidos-theme')==='dark');
