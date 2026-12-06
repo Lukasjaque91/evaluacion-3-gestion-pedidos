@@ -239,14 +239,14 @@ para('', size=8)
 table(['Antecedente', 'Información'], [
     ['Integrantes', 'Lukas Jaque · Jose Orellana · Fernando Fuentes · Matias Caceres'],
     ['Jefe de Grupo', 'Lukas Jaque'],
-    ['Aportes individuales', 'Lukas Jaque: prototipo y gestión de GitHub. Jose Orellana y Matias Caceres: elaboración de los informes. Aporte de Fernando Fuentes: pendiente de especificar y validar.'],
+    ['Aportes individuales', 'Lukas Jaque: prototipo y gestión de GitHub. Jose Orellana y Matias Caceres: elaboración de los informes. Fernando Fuentes no participó en el desarrollo del proyecto.'],
     ['Académico', 'M. Sc. Sergio Antonio Baltierra Valenzuela'],
     ['Actividad curricular', 'Interfaces de Usuario · 2026'],
     ['Fecha límite', '6 de diciembre de 2026, 23:59 horas'],
     ['Versión local', '6 de diciembre de 2026'],
 ], [1.75, 5.0], size=9)
 para('Estado de avance', style='Heading 2')
-para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Rediseño editable en Figma (siete vistas de escritorio y una móvil, con componentes y tokens): https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c. La URL de GitHub aún debe comunicarse al docente. Aportes informados: Lukas Jaque realizó el prototipo y gestionó GitHub; Jose Orellana y Matias Caceres elaboraron los informes. Falta especificar el aporte de Fernando Fuentes.', size=9.0)
+para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Rediseño editable en Figma (siete vistas de escritorio y una móvil, con componentes y tokens): https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c. La URL de GitHub aún debe comunicarse al docente. Aportes informados: Lukas Jaque realizó el prototipo y gestionó GitHub; Jose Orellana y Matias Caceres elaboraron los informes. Fernando Fuentes no participó en el desarrollo del proyecto, según lo informado por el equipo.', size=9.0)
 para('El prototipo usa datos ficticios y almacenamiento del navegador. No procesa pedidos reales ni implementa seguridad de servidor.', size=8.2, color=MID, italic=True)
 
 # Página 2: objetivo, correcciones y arquitectura
@@ -349,16 +349,18 @@ test_rows = [
     ['P09','RIU 7','Negativa','Sin pedido seleccionado; V.B. o destino sin completar.','Selectores y Aceptar bloqueados según paso manual.'],
     ['P10','RIU 7','Positiva/límite','Sí + Producción aprueba y descuenta una vez; No rechaza sin descontar; Pendiente conserva; stock insuficiente no descuenta parcialmente.','15 reglas aprobadas; flujo de aprobación registrado en revisión previa.'],
     ['P11','Transversal','Regresión','Búsqueda sin acentos, CSV, escape de fórmulas y comprobante.','Prueba de funcionalidades aprobada.'],
-    ['P12','RIU 1, 8–10','Pendiente','Completar revisión con teclado/lector, prueba de usuario representativo y capturas reales en escritorio y celular.','Menú y URL directa probados; faltan evidencia de ejecución y prueba con participantes.'],
+    ['P12','RIU 1, 8–10','Accesibilidad y móvil','Navegar con teclado y recorrer el pedido y su procesamiento en móvil, tablet y escritorio.','Chrome: foco, etiquetas, Enter/Escape y flujo revisados; sin desbordamiento horizontal en 320–1366 px. Ver test-results/revision-movil-teclado.md.'],
+    ['P13','Transversal','Usabilidad','Una persona representativa completa tareas del local; registrar dificultades sin guiar sus acciones.','Pendiente: no se realizó una prueba con participante humano.'],
 ]
 table(['ID','RIU','Tipo','Procedimiento y resultado esperado','Resultado observado'], test_rows,
       [.42,.6,.85,3.45,1.55], size=7.2)
 para('Resultado automatizado verificado el 4-12-2026: 15/15 casos de reglas, pruebas de características, transacciones de demostración y 50/50 escenarios sintéticos aprobados. Los 50 escenarios son simulaciones de código; no son 50 personas.', size=8.0)
 para('Revisión manual en navegador el 4-12-2026: perfil administrador y catálogo con 15 productos; en perfil usuario, el formulario mostró los 15 productos, exigió tres letras para buscar, devolvió cuatro resultados para “tal” y calculó 2 × $1.290 = $2.580 CLP. Se ingresó el pedido ficticio 1001, se comprobó su estado y se eliminó al terminar la prueba. También se solicitó directamente #products sin sesión y después como usuario; en ambos casos el catálogo admin no se mostró. El modo oscuro se comprobó después del ajuste: cifras legibles y texto del botón principal con contraste. No se conserva ese registro de prueba.', size=8.0)
+para('Recorrido funcional y revisión de teclado en Chrome el 6-12-2026: se creó un pedido por 2 × Tallarines 400 g ($2.580), se aprobó para Producción y se verificó que el stock pasara de 150 a 148. La navegación por teclado, el foco visible, Enter/Escape, las etiquetas del formulario y los anchos de 320 a 1366 px se revisaron sin errores ni desbordamiento horizontal. Fue un recorrido automatizado, no una prueba con participante humano; el detalle está en test-results/revision-movil-teclado.md.', size=8.0)
 
 doc.add_page_break()
 heading('4. Evidencia visual y de ejecución', 1)
-para('Las figuras 1 y 2 son capturas de los marcos editables del rediseño Figma y documentan las interfaces de ingreso de pedido en escritorio y móvil. Son referencias de diseño; no sustituyen una captura de la aplicación en ejecución.')
+para('Las figuras 1 y 2 son capturas de los marcos editables del rediseño Figma. Son referencias de diseño. Las figuras 3 y 4 muestran la aplicación en ejecución en Chrome, capturada el 6 de diciembre de 2026 en escritorio y móvil.')
 imgrow = doc.add_table(rows=1, cols=2)
 imgrow.alignment = WD_TABLE_ALIGNMENT.CENTER
 imgrow.autofit = False
@@ -382,7 +384,29 @@ for idx, (filename, caption) in enumerate([
         r.font.size = Pt(7.3)
         r.font.italic = True
         r.font.color.rgb = RGBColor.from_string(MID)
-para('Evidencia del flujo manual: test-results/revision-manual.md. El registro identifica los datos ficticios, la búsqueda, el cálculo, el pedido temporal y su eliminación. El equipo debe adjuntar además una captura real de la interfaz ejecutándose, en escritorio y móvil, antes del envío final.', size=8.2)
+runtime_row = doc.add_table(rows=1, cols=2)
+runtime_row.alignment = WD_TABLE_ALIGNMENT.CENTER
+runtime_row.autofit = False
+for idx, (filename, caption) in enumerate([
+    (ROOT / 'test-results' / 'captura-app-pedido-escritorio-vista.png','Figura 3. Aplicación en ejecución · ingreso de pedido en escritorio, 1366 × 900.'),
+    (ROOT / 'test-results' / 'captura-app-pedido-movil-vista.png','Figura 4. Aplicación en ejecución · ingreso de pedido en móvil, 390 × 844.'),
+]):
+    cell = runtime_row.rows[0].cells[idx]
+    cell.width = Inches(4.65 if idx == 0 else 2.05)
+    cell.text = ''
+    if filename.exists():
+        p = cell.paragraphs[0]
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run().add_picture(str(filename), width=Inches(4.0 if idx == 0 else 1.8))
+    cp = cell.add_paragraph(caption)
+    cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cp.paragraph_format.space_after = Pt(0)
+    for r in cp.runs:
+        r.font.name = 'Aptos'
+        r.font.size = Pt(7.3)
+        r.font.italic = True
+        r.font.color.rgb = RGBColor.from_string(MID)
+para('Registro de pruebas: test-results/revision-manual.md y test-results/revision-movil-teclado.md. La revisión automatizada no sustituye una prueba con participante representativo.', size=8.2)
 heading('Fuentes de verificación', 2)
 bullet('tests/acceptance.test.cjs: validaciones de acceso, búsqueda, filas, límites, cálculos, productos, pedidos y stock.')
 bullet('tests/features.test.cjs: búsqueda sin acentos, CSV seguro y comprobante de pedido.')
@@ -412,9 +436,7 @@ heading('6. Conclusión y tareas para cerrar la entrega', 1)
 para('La versión local implementa el núcleo funcional de las once interfaces, corrige la entrada de valores negativos y cubre reglas de pedido, stock, selección y procesamiento. La mayor limitación es la arquitectura sin servidor: autenticación, permisos y datos permanecen en el navegador. R10 se marca parcial hasta que exista una capa de autorización de servidor o se justifique el alcance académico aceptado.')
 table(['Pendiente antes de enviar a Educandus', 'Estado'], [
     ['Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público contiene el código, README, pruebas e informes. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
-    ['Validar con el equipo los aportes informados —Lukas Jaque: prototipo y GitHub; Jose Orellana y Matias Caceres: informes— y especificar el aporte de Fernando Fuentes.', 'Pendiente'],
-    ['Guardar capturas reales de la aplicación en ejecución, en escritorio y celular, y anexarlas al informe; las figuras actuales son vistas de Figma.', 'Pendiente'],
-    ['Probar con teclado y realizar una prueba de usuario representativo si el equipo alcanza a organizarla; no reportar los 50 escenarios sintéticos como personas.', 'Pendiente'],
+    ['Realizar una prueba con una persona representativa; el recorrido automatizado y los 50 escenarios sintéticos no sustituyen participantes humanos.', 'Pendiente'],
     ['Revisar informe, URL y código final con el grupo y entregar DOCX + PDF + repositorio dentro del plazo.', 'Pendiente'],
 ], [5.8,1.0], size=7.8)
 para('Bibliografía: Universidad de Talca, Evaluación 3 - Interfaces de Usuario - 2026; Requerimientos Interfaz de Usuario (RIU); Evaluación 2 - Interfaces de Usuario - 2026 y prototipo del grupo.', size=7.6, color=MID)
