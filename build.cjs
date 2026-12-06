@@ -10,10 +10,12 @@ for (const name of ['professional.css', 'mobile-review.css', 'figma-refresh.css'
   html = html.replace(link, `<style>\n${css}\n</style>`);
 }
 for (const name of ['core.js', 'app.js', 'app-riu.js', 'app-features.js', 'professional.js', 'mobile-review.js']) {
-  const tag = `<script src="js/${name}?v=20261127-3"></script>`;
+  const tag = new RegExp(`<script\\s+src="js/${name}(?:\\?[^\\"]*)?"\\s*>\\s*</script>`);
   const js = fs.readFileSync(path.join(root, 'js', name), 'utf8');
-  html = html.replace(tag, `<script>\n${js}\n</script>`);
+  if (!tag.test(html)) throw new Error(`No se pudo encontrar el script ${name} en index.html`);
+  html = html.replace(tag, () => `<script>\n${js}\n</script>`);
 }
+if (/<script\s+src="js\//.test(html)) throw new Error('El archivo autocontenido conserva scripts externos');
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'sistema-pedidos.html'), html);
 console.log('Generado: dist/sistema-pedidos.html');
