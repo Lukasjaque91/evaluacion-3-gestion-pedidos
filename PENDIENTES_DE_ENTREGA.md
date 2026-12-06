@@ -1,6 +1,8 @@
 # Pendientes para cerrar la Evaluación 3
 
-La carpeta local ya incluye el código, el informe DOCX/PDF actualizado, el rediseño editable de Figma y las pruebas ejecutadas. Antes de considerarla una entrega definitiva, el equipo debe completar estos puntos:
+La carpeta local ya incluye el código, el informe DOCX/PDF actualizado, el rediseño editable de Figma y las pruebas ejecutadas. El prototipo está publicado desde la rama `main` en [GitHub Pages](https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/); el README y el pie de página enlazan a la aplicación y al repositorio.
+
+Antes de considerarla una entrega definitiva, el equipo debe completar estos puntos:
 
 1. Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público ya contiene y muestra el código, README, pruebas e informes. La evaluación pedía enviarla durante la semana del 16 al 20 de noviembre; ese plazo ya pasó, así que consulten cómo regularizarlo. No se generó historial semanal retroactivo.
 2. Definir y escribir los aportes reales de Lukas Jaque, Jose Orellana, Fernando Fuentes y Matias Caceres. No inventar tareas o commits retroactivos.

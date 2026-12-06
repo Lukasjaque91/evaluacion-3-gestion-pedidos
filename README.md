@@ -4,6 +4,8 @@ Aplicación web estática para gestionar productos y pedidos de una cadena de su
 
 Rediseño editable en Figma: [Sistema de Gestión de Pedidos](https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c). Incluye componentes compartidos, tokens y siete pantallas de escritorio más una vista móvil.
 
+Prototipo publicado desde este repositorio: [Abrir Gestión de Pedidos](https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/). GitHub Pages despliega automáticamente los cambios de la rama `main`.
+
 ## Cómo abrir
 
 - Abre `index.html` para usar el proyecto con sus archivos fuente.
