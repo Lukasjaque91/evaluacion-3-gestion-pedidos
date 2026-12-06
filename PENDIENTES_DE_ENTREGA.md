@@ -5,7 +5,7 @@ La carpeta local ya incluye el código, el informe DOCX/PDF actualizado, el redi
 Antes de considerarla una entrega definitiva, el equipo debe completar estos puntos:
 
 1. Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público ya contiene y muestra el código, README, pruebas e informes. La evaluación pedía enviarla durante la semana del 16 al 20 de noviembre; ese plazo ya pasó, así que consulten cómo regularizarlo. No se generó historial semanal retroactivo.
-2. Definir y escribir los aportes reales de Lukas Jaque, Jose Orellana, Fernando Fuentes y Matias Caceres. No inventar tareas o commits retroactivos.
+2. Validar con el equipo los aportes informados: Lukas Jaque realizó el prototipo y gestionó GitHub; Jose Orellana y Matias Caceres elaboraron los informes. Aún falta especificar el aporte de Fernando Fuentes.
 3. Guardar capturas reales del prototipo funcionando en escritorio y en celular; las imágenes incluidas ahora son vistas de diseño Figma.
 4. Incorporar esas capturas y regenerar/verificar el DOCX/PDF final.
 

@@ -189,7 +189,7 @@ def page_header(section):
         r.font.color.rgb = RGBColor.from_string(MID)
     f = section.footer.paragraphs[0]
     f.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    f.text = 'Gestión de pedidos  ·  4 de diciembre de 2026  ·  Página '
+    f.text = 'Gestión de pedidos  ·  6 de diciembre de 2026  ·  Página '
     for r in f.runs:
         r.font.name = 'Aptos'
         r.font.size = Pt(7)
@@ -239,14 +239,14 @@ para('', size=8)
 table(['Antecedente', 'Información'], [
     ['Integrantes', 'Lukas Jaque · Jose Orellana · Fernando Fuentes · Matias Caceres'],
     ['Jefe de Grupo', 'Lukas Jaque'],
-    ['Aportes individuales', 'Pendientes de definir y validar por el equipo'],
+    ['Aportes individuales', 'Lukas Jaque: prototipo y gestión de GitHub. Jose Orellana y Matias Caceres: elaboración de los informes. Aporte de Fernando Fuentes: pendiente de especificar y validar.'],
     ['Académico', 'M. Sc. Sergio Antonio Baltierra Valenzuela'],
     ['Actividad curricular', 'Interfaces de Usuario · 2026'],
     ['Fecha límite', '6 de diciembre de 2026, 23:59 horas'],
-    ['Versión local', '4 de diciembre de 2026'],
+    ['Versión local', '6 de diciembre de 2026'],
 ], [1.75, 5.0], size=9)
 para('Estado de avance', style='Heading 2')
-para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Rediseño editable en Figma (siete vistas de escritorio y una móvil, con componentes y tokens): https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c. La URL de GitHub aún debe comunicarse al docente y los aportes reales del equipo siguen pendientes.', size=9.0)
+para('Repositorio público: https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. Rediseño editable en Figma (siete vistas de escritorio y una móvil, con componentes y tokens): https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c. La URL de GitHub aún debe comunicarse al docente. Aportes informados: Lukas Jaque realizó el prototipo y gestionó GitHub; Jose Orellana y Matias Caceres elaboraron los informes. Falta especificar el aporte de Fernando Fuentes.', size=9.0)
 para('El prototipo usa datos ficticios y almacenamiento del navegador. No procesa pedidos reales ni implementa seguridad de servidor.', size=8.2, color=MID, italic=True)
 
 # Página 2: objetivo, correcciones y arquitectura
@@ -412,7 +412,7 @@ heading('6. Conclusión y tareas para cerrar la entrega', 1)
 para('La versión local implementa el núcleo funcional de las once interfaces, corrige la entrada de valores negativos y cubre reglas de pedido, stock, selección y procesamiento. La mayor limitación es la arquitectura sin servidor: autenticación, permisos y datos permanecen en el navegador. R10 se marca parcial hasta que exista una capa de autorización de servidor o se justifique el alcance académico aceptado.')
 table(['Pendiente antes de enviar a Educandus', 'Estado'], [
     ['Comunicar al docente la URL https://github.com/Lukasjaque91/evaluacion-3-gestion-pedidos. El repositorio público contiene el código, README, pruebas e informes. La pauta pedía enviar el enlace entre el 16 y el 20 de noviembre; consultar cómo regularizar el plazo vencido.', 'Pendiente'],
-    ['Completar contribuciones reales de Jose, Fernando y Matias, acordadas por el equipo; no se asignaron tareas inventadas.', 'Pendiente'],
+    ['Validar con el equipo los aportes informados —Lukas Jaque: prototipo y GitHub; Jose Orellana y Matias Caceres: informes— y especificar el aporte de Fernando Fuentes.', 'Pendiente'],
     ['Guardar capturas reales de la aplicación en ejecución, en escritorio y celular, y anexarlas al informe; las figuras actuales son vistas de Figma.', 'Pendiente'],
     ['Probar con teclado y realizar una prueba de usuario representativo si el equipo alcanza a organizarla; no reportar los 50 escenarios sintéticos como personas.', 'Pendiente'],
     ['Revisar informe, URL y código final con el grupo y entregar DOCX + PDF + repositorio dentro del plazo.', 'Pendiente'],
