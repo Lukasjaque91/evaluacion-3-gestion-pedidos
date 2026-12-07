@@ -48,6 +48,7 @@ create table if not exists public.order_items (
 
 create index if not exists orders_owner_created_idx on public.orders(owner_id, created_at desc);
 create index if not exists order_items_order_idx on public.order_items(order_id);
+create index if not exists order_items_product_idx on public.order_items(product_id);
 
 insert into public.products (id, name, qty, price, enabled) values
   (101, 'Tallarines 400 g', 150, 1290, true),

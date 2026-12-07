@@ -1,6 +1,6 @@
-// Configuración pública del navegador. Completar después de crear el proyecto Supabase.
-// Solo se usa la clave publicable (sb_publishable_...). Nunca guardar aquí una clave secreta.
+// Configuración pública del navegador. La clave publicable está protegida por RLS.
+// Nunca guardar aquí una clave secreta ni service_role.
 window.APP_DB_CONFIG = Object.freeze({
-  url: '',
-  publishableKey: ''
+  url: 'https://tgiggxvvjmrpdwiuwnwe.supabase.co',
+  publishableKey: 'sb_publishable_hOlr_ImMQCa_m1WlFyYc6A_2qwTuKzU'
 });

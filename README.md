@@ -11,7 +11,9 @@ Prototipo publicado desde este repositorio: [Abrir Gestión de Pedidos](https://
 - Abre `index.html` para usar el proyecto con sus archivos fuente.
 - Abre `dist/sistema-pedidos.html` para usar la versión autocontenida. Si no existe, créala con `node build.cjs` (requiere Node.js; no instala paquetes externos).
 
-## Accesos de demostración
+## Accesos de demostración local
+
+Estas cuentas funcionan solo cuando se abre el proyecto sin conexión a Supabase, por ejemplo desde una copia con la configuración vacía. En el sitio publicado se usan cuentas con correo electrónico creadas desde la página.
 
 | Perfil | Usuario | Contraseña |
 | --- | --- | --- |
@@ -29,15 +31,23 @@ Prototipo publicado desde este repositorio: [Abrir Gestión de Pedidos](https://
 
 Los casos automatizados se ejecutan directamente con Node.js: `node tests/acceptance.test.cjs`, `node tests/features.test.cjs`, `node tests/professional.test.cjs` y `node tests/simulated-locals.test.cjs`. Comprueban reglas, validación de datos, cálculos, propiedad de pedidos, stock, exportaciones y recorridos sintéticos. `node --check` puede aplicarse a los archivos JavaScript de `js/` para revisar su sintaxis. Los resultados sintéticos no representan participantes humanos ni pruebas visuales reales. El registro de resultados está en `test-results/`.
 
+## Base compartida en Supabase
+
+El sitio publicado se conecta a una base de datos PostgreSQL en Supabase. Para empezar, abre la página y pulsa **Crear cuenta de local** con tu correo y contraseña. Confirma el correo si llega el mensaje y luego inicia sesión. Cada local ve sus propios pedidos; administración puede ver todos los pedidos y gestionar el catálogo.
+
+Para habilitar la cuenta administradora, crea y confirma esa cuenta desde la página y luego sigue el paso de promoción de administrador en [`supabase/CONFIGURAR.md`](supabase/CONFIGURAR.md). No se deben compartir contraseñas. El enlace del proyecto Supabase es https://supabase.com/dashboard/project/tgiggxvvjmrpdwiuwnwe.
+
+Los pedidos guardados solo en el navegador antes de activar Supabase no se copian automáticamente a la base compartida.
+
 ## Arquitectura y alcance
 
 - `index.html`: estructura y puntos de montaje de las vistas.
 - `css/`: estilos base, rediseño visual y ajustes móviles.
-- `js/core.js`: reglas de negocio; `js/db-cloud.js` conecta el prototipo con Supabase cuando se configura; `js/app*.js` conectan las pantallas.
+- `js/core.js`: reglas de negocio; `js/db-cloud.js` conecta el prototipo con Supabase; `js/app*.js` conectan las pantallas.
 - `supabase/schema.sql`: tablas, perfiles, políticas RLS y operaciones transaccionales para los pedidos.
 - `build.cjs`: combina HTML, estilos y scripts en `dist/sistema-pedidos.html`.
 
-La integración de base compartida está preparada, pero aún no está activa porque falta crear el proyecto Supabase y completar `js/db-config.js`. Mientras esa configuración siga vacía, el prototipo conserva el almacenamiento local y las credenciales de demostración; los datos no se comparten entre computadores. Sigue [`supabase/CONFIGURAR.md`](supabase/CONFIGURAR.md) para activarla. No pongas una clave secreta o `service_role` en el código público.
+El sitio publicado ya está configurado para usar la base compartida. La demostración local con credenciales `admin` y `user` queda disponible si se vacía la configuración de `js/db-config.js`. La clave publicable puede estar en el código del navegador porque las tablas están protegidas con RLS; nunca pongas una clave secreta o `service_role` en GitHub.
 
 ## Estado de la entrega
 

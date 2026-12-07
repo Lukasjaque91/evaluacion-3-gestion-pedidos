@@ -161,11 +161,11 @@ body.dark .login-story{background:linear-gradient(145deg,#0d3024,#17573c)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 </style></head><body><a class="skip" href="#main">Saltar al contenido</a><header id="header"></header><main id="main" tabindex="-1"></main><footer id="footer"></footer><dialog id="modal" aria-labelledby="modalTitle"></dialog><script>
-// Configuración pública del navegador. Completar después de crear el proyecto Supabase.
-// Solo se usa la clave publicable (sb_publishable_...). Nunca guardar aquí una clave secreta.
+// Configuración pública del navegador. La clave publicable está protegida por RLS.
+// Nunca guardar aquí una clave secreta ni service_role.
 window.APP_DB_CONFIG = Object.freeze({
-  url: '',
-  publishableKey: ''
+  url: 'https://tgiggxvvjmrpdwiuwnwe.supabase.co',
+  publishableKey: 'sb_publishable_hOlr_ImMQCa_m1WlFyYc6A_2qwTuKzU'
 });
 
 </script><script>
@@ -192,7 +192,7 @@ window.APP_DB_CONFIG = Object.freeze({
     if (!configured) throw new Error('Completa la URL y la clave publicable de Supabase.');
     if (client) return client;
     if (!clientPromise) {
-      clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+      clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm')
         .then(({ createClient }) => {
           client = createClient(config.url, config.publishableKey, {
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -287,7 +287,10 @@ window.APP_DB_CONFIG = Object.freeze({
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username: email.split('@')[0], display_name: email.split('@')[0] } }
+      options: {
+        emailRedirectTo: 'https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/',
+        data: { username: email.split('@')[0], display_name: email.split('@')[0] }
+      }
     });
     fail(error);
     if (!data.session) return { confirmationRequired: true };

@@ -21,7 +21,7 @@
     if (!configured) throw new Error('Completa la URL y la clave publicable de Supabase.');
     if (client) return client;
     if (!clientPromise) {
-      clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+      clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm')
         .then(({ createClient }) => {
           client = createClient(config.url, config.publishableKey, {
             auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
@@ -116,7 +116,10 @@
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { username: email.split('@')[0], display_name: email.split('@')[0] } }
+      options: {
+        emailRedirectTo: 'https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/',
+        data: { username: email.split('@')[0], display_name: email.split('@')[0] }
+      }
     });
     fail(error);
     if (!data.session) return { confirmationRequired: true };
