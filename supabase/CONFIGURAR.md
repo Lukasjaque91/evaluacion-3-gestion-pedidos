@@ -8,7 +8,7 @@ El proyecto Supabase ya está creado y conectado al sitio publicado. La base tie
 
 ## Primer inicio de sesión
 
-1. En Supabase, abre **Authentication → URL Configuration**. Configura como **Site URL** `https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/` y agrega esa misma dirección a **Redirect URLs**.
+1. La **Site URL** y la **Redirect URL** de GitHub Pages ya están configuradas en Supabase. Si cambia el dominio del sitio, actualiza ambas en **Authentication → URL Configuration**.
 2. En **Authentication → Providers → Email**, deja habilitado el proveedor Email. Si se mantiene la confirmación de correo, cada persona debe abrir el mensaje recibido antes de iniciar sesión.
 3. En el sitio, escribe el correo y contraseña del local y pulsa **Crear cuenta de local**. La cuenta queda con perfil `user` y ve sus propios pedidos.
 4. Crea y confirma la cuenta que usarán como administradora. Después, en **SQL Editor**, ejecuta el siguiente comando reemplazando el correo:
