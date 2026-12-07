@@ -161,6 +161,271 @@ body.dark .login-story{background:linear-gradient(145deg,#0d3024,#17573c)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 </style></head><body><a class="skip" href="#main">Saltar al contenido</a><header id="header"></header><main id="main" tabindex="-1"></main><footer id="footer"></footer><dialog id="modal" aria-labelledby="modalTitle"></dialog><script>
+// Configuración pública del navegador. Completar después de crear el proyecto Supabase.
+// Solo se usa la clave publicable (sb_publishable_...). Nunca guardar aquí una clave secreta.
+window.APP_DB_CONFIG = Object.freeze({
+  url: '',
+  publishableKey: ''
+});
+
+</script><script>
+// Persistencia opcional en Supabase para el sitio estático de GitHub Pages.
+// Sin configuración, la aplicación conserva su almacenamiento local de demostración.
+(function (root) {
+  'use strict';
+
+  const config = root.APP_DB_CONFIG || {};
+  const requested = Boolean(config.url || config.publishableKey);
+  const configured = Boolean(config.url && config.publishableKey);
+  let client = null;
+  let clientPromise = null;
+  let signedProfile = null;
+  let lastSnapshot = null;
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const fail = error => {
+    if (error) throw new Error(error.message || String(error));
+  };
+
+  async function getClient() {
+    if (!requested) throw new Error('La base de datos aún no está configurada.');
+    if (!configured) throw new Error('Completa la URL y la clave publicable de Supabase.');
+    if (client) return client;
+    if (!clientPromise) {
+      clientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+        .then(({ createClient }) => {
+          client = createClient(config.url, config.publishableKey, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+          });
+          return client;
+        })
+        .catch(error => {
+          clientPromise = null;
+          throw new Error('No se pudo cargar la conexión con Supabase: ' + error.message);
+        });
+    }
+    return clientPromise;
+  }
+
+  async function profileFor(authUser) {
+    const supabase = await getClient();
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('id, username, display_name, role')
+      .eq('id', authUser.id)
+      .maybeSingle();
+    fail(error);
+    if (!data) throw new Error('La cuenta inició sesión, pero aún no tiene un perfil habilitado.');
+    if (!['admin', 'user'].includes(data.role)) throw new Error('El perfil tiene un rol no válido.');
+    return data;
+  }
+
+  async function loadData() {
+    const supabase = await getClient();
+    const [productsResult, ordersResult, profilesResult] = await Promise.all([
+      supabase.from('products').select('id, name, qty, price, enabled').order('id'),
+      supabase.from('orders').select('id, owner_id, created_at, status, vb, destination, processed_at, total, customer_name, customer_run, customer_phone, customer_email, customer_address, order_items(id, product_id, product_name, quantity, unit_price)').order('id'),
+      supabase.from('profiles').select('id, username')
+    ]);
+    fail(productsResult.error);
+    fail(ordersResult.error);
+    fail(profilesResult.error);
+
+    const names = new Map((profilesResult.data || []).map(profile => [profile.id, profile.username]));
+    const products = (productsResult.data || []).map(product => ({
+      id: Number(product.id), name: product.name, qty: Number(product.qty),
+      price: Number(product.price), enabled: Boolean(product.enabled)
+    }));
+    const orders = (ordersResult.data || []).map(order => ({
+      id: Number(order.id), owner: names.get(order.owner_id) || 'usuario',
+      date: order.created_at, status: order.status, vb: order.vb,
+      destination: order.destination, processed: order.processed_at,
+      total: Number(order.total),
+      customer: {
+        name: order.customer_name, run: order.customer_run,
+        phone: order.customer_phone, email: order.customer_email,
+        address: order.customer_address
+      },
+      items: (order.order_items || []).map(item => ({
+        productId: Number(item.product_id), name: item.product_name,
+        qty: Number(item.quantity), price: Number(item.unit_price)
+      })).sort((a, b) => a.productId - b.productId)
+    }));
+    return {
+      products, orders,
+      nextProduct: Math.max(108, ...products.map(product => product.id + 1)),
+      nextOrder: Math.max(1001, ...orders.map(order => order.id + 1))
+    };
+  }
+
+  async function activate(authUser) {
+    const profile = await profileFor(authUser);
+    const data = await loadData();
+    signedProfile = profile;
+    lastSnapshot = clone(data);
+    return {
+      profile,
+      data,
+      user: { username: profile.username, name: profile.display_name, role: profile.role, email: authUser.email }
+    };
+  }
+
+  async function signIn(email, password) {
+    const supabase = await getClient();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    fail(error);
+    try {
+      return await activate(data.user);
+    } catch (activationError) {
+      await supabase.auth.signOut();
+      throw activationError;
+    }
+  }
+
+  async function signUp(email, password) {
+    const supabase = await getClient();
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { username: email.split('@')[0], display_name: email.split('@')[0] } }
+    });
+    fail(error);
+    if (!data.session) return { confirmationRequired: true };
+    return { confirmationRequired: false, ...(await activate(data.user)) };
+  }
+
+  async function restore() {
+    if (!requested) return null;
+    const supabase = await getClient();
+    const { data, error } = await supabase.auth.getSession();
+    fail(error);
+    if (!data.session) return null;
+    try {
+      return await activate(data.session.user);
+    } catch (activationError) {
+      await supabase.auth.signOut();
+      throw activationError;
+    }
+  }
+
+  async function signOut() {
+    if (client && signedProfile) {
+      const { error } = await client.auth.signOut();
+      fail(error);
+    }
+    signedProfile = null;
+    lastSnapshot = null;
+  }
+
+  function orderPayload(order) {
+    return JSON.stringify({
+      customer: order.customer,
+      items: (order.items || []).map(item => ({ productId: Number(item.productId), qty: Number(item.qty) }))
+        .sort((a, b) => a.productId - b.productId)
+    });
+  }
+
+  async function callRpc(name, args) {
+    const supabase = await getClient();
+    const { data, error } = await supabase.rpc(name, args);
+    fail(error);
+    return data;
+  }
+
+  async function persist(currentData) {
+    if (!signedProfile) throw new Error('Inicia sesión en la base de datos antes de guardar.');
+    if (!lastSnapshot) throw new Error('No se cargaron los datos actuales de la base. Vuelve a iniciar sesión.');
+
+    const before = lastSnapshot;
+    const beforeOrders = new Map(before.orders.map(order => [Number(order.id), order]));
+    const currentOrders = new Map(currentData.orders.map(order => [Number(order.id), order]));
+    const idMap = new Map();
+    const stockHandled = new Set();
+
+    // Borrar pedidos primero libera sus líneas históricas antes de intentar borrar productos.
+    for (const oldOrder of before.orders) {
+      if (!currentOrders.has(Number(oldOrder.id))) {
+        await callRpc('delete_order', { p_order_id: Number(oldOrder.id) });
+      }
+    }
+
+    for (const order of currentData.orders) {
+      const localId = Number(order.id);
+      const oldOrder = beforeOrders.get(localId);
+      const isNew = !oldOrder;
+      let remoteId = localId;
+      if (isNew || orderPayload(oldOrder) !== orderPayload(order)) {
+        const result = await callRpc('save_order', {
+          p_order_id: isNew ? null : localId,
+          p_customer: order.customer,
+          p_items: order.items.map(item => ({ product_id: Number(item.productId), quantity: Number(item.qty) }))
+        });
+        if (isNew) {
+          remoteId = Number(result);
+          idMap.set(localId, remoteId);
+        }
+      }
+
+      const statusChanged = isNew ? order.status !== 'Ingresado' : oldOrder.status !== order.status;
+      if (statusChanged) {
+        remoteId = idMap.get(localId) || remoteId;
+        await callRpc('process_order', {
+          p_order_id: remoteId,
+          p_vb: order.vb,
+          p_destination: order.destination
+        });
+        if (order.status === 'Aprobado' && order.vb === 'Sí') {
+          for (const item of order.items) stockHandled.add(Number(item.productId));
+        }
+      }
+    }
+
+    const beforeProducts = new Map(before.products.map(product => [Number(product.id), product]));
+    const currentProducts = new Map(currentData.products.map(product => [Number(product.id), product]));
+    for (const product of currentData.products) {
+      const id = Number(product.id);
+      const oldProduct = beforeProducts.get(id);
+      if ((!oldProduct || JSON.stringify(oldProduct) !== JSON.stringify(product)) && !stockHandled.has(id)) {
+        await callRpc('save_product', {
+          p_product_id: oldProduct ? id : null,
+          p_name: product.name,
+          p_qty: Number(product.qty),
+          p_price: Number(product.price),
+          p_enabled: Boolean(product.enabled)
+        });
+      }
+    }
+    for (const oldProduct of before.products) {
+      if (!currentProducts.has(Number(oldProduct.id))) {
+        await callRpc('delete_product', { p_product_id: Number(oldProduct.id) });
+      }
+    }
+
+    const refreshed = await loadData();
+    lastSnapshot = clone(refreshed);
+    return refreshed;
+  }
+
+  async function refreshIfChanged(currentData) {
+    if (!signedProfile) return null;
+    const refreshed = await loadData();
+    const changed = JSON.stringify(refreshed) !== JSON.stringify(currentData);
+    lastSnapshot = clone(refreshed);
+    return changed ? refreshed : null;
+  }
+
+  function remember(data) {
+    lastSnapshot = clone(data);
+  }
+
+  root.DBCloud = Object.freeze({
+    isConfigured: () => requested,
+    isAuthenticated: () => Boolean(signedProfile),
+    signIn, signUp, signOut, restore, loadData, persist, refreshIfChanged, remember
+  });
+})(window);
+
+</script><script>
 (function(root){
 'use strict';
 const extraProducts=[{id:108,name:'Azúcar granulada 1 kg',qty:100,price:1190,enabled:true},{id:109,name:'Harina sin polvos 1 kg',qty:100,price:990,enabled:true},{id:110,name:'Café instantáneo 170 g',qty:80,price:4990,enabled:true},{id:111,name:'Té negro 100 bolsas',qty:90,price:2990,enabled:true},{id:112,name:'Detergente líquido 3 L',qty:60,price:5990,enabled:true},{id:113,name:'Papel higiénico 12 rollos',qty:70,price:4490,enabled:true},{id:114,name:'Huevos 12 unidades',qty:90,price:3490,enabled:true},{id:115,name:'Yogur natural 1 L',qty:100,price:1690,enabled:true}];
@@ -192,13 +457,13 @@ const CATALOG_MIGRATION='pedidos-catalogo-2026-12-v1';if(storage.getItem(CATALOG
 let user=null,view='home',selected=null,editId=null,rows=[],customer={},dirty=false,modalAction=null,focusBefore=null;
 const users={admin:{password:'Admin123',role:'admin',name:'Administrador'},user:{password:'User123',role:'user',name:'Usuario'}};
 document.body.classList.toggle('dark',storage.getItem('pedidos-theme')==='dark');
-function save(){storage.setItem(KEY,JSON.stringify(db));if(!storage.persistent)modal('Guardado temporal','El navegador no permite guardar permanentemente. Los cambios se mantienen durante esta sesión; no cierres ni recargues la página.');}
+async function save(){if(DBCloud.isConfigured()){try{db=await DBCloud.persist(db);}catch(error){try{db=await DBCloud.loadData();DBCloud.remember(db);}catch{}throw error;}return;}storage.setItem(KEY,JSON.stringify(db));if(!storage.persistent)modal('Guardado temporal','El navegador no permite guardar permanentemente. Los cambios se mantienen durante esta sesión; no cierres ni recargues la página.');}
 function tell(text,error=false){$('#message').className='notice'+(error?' error':'');$('#message').textContent=(error?'⚠ ':'✓ ')+text;$('#main').prepend($('#message'));$('#message').scrollIntoView({block:'nearest'});}
-function modal(title,text,action,label='Confirmar'){focusBefore=document.activeElement;modalAction=action;$('#modal').innerHTML=`<h2 id="modalTitle">${esc(title)}</h2><p>${esc(text)}</p><div class="actions"><button id="cancelModal">${action?'Cancelar':'Cerrar'}</button>${action?`<button id="confirmModal" class="primary">${esc(label)}</button>`:''}</div>`;$('#cancelModal').onclick=()=>$('#modal').close();if(action)$('#confirmModal').onclick=()=>{ $('#modal').close();try{action();}catch(e){tell(e.message,true);}};$('#modal').showModal();}
+function modal(title,text,action,label='Confirmar'){focusBefore=document.activeElement;modalAction=action;$('#modal').innerHTML=`<h2 id="modalTitle">${esc(title)}</h2><p>${esc(text)}</p><div class="actions"><button id="cancelModal">${action?'Cancelar':'Cerrar'}</button>${action?`<button id="confirmModal" class="primary">${esc(label)}</button>`:''}</div>`;$('#cancelModal').onclick=()=>$('#modal').close();if(action)$('#confirmModal').onclick=async()=>{ $('#modal').close();try{await action();}catch(e){tell(e.message,true);}};$('#modal').showModal();}
 $('#modal').addEventListener('close',()=>{focusBefore?.isConnected&&focusBefore.focus();});
 function links(){return user?.role==='admin'?[['home','Home'],['products','Productos'],['processing','Procesamiento de Pedido']]:user?[['home','Home'],['order','Pedidos'],['orders','Pedido Ingresado']]:[['home','Home']];}
 function go(next,id=null,force=false){if(!force&&dirty){modal('¿Volver sin guardar?','Los cambios de este formulario se perderán.',()=>go(next,id,true),'Salir sin guardar');return;}dirty=false;selected=null;editId=id;view=next;render();$('#main').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
-function render(){const nav=links().map(([k,t])=>`<a href="#${k}" data-go="${k}" class="${view===k?'active':''}" ${view===k?'aria-current="page"':''}>${t}</a>`).join('');$('#header').innerHTML=`<div class="top"><a class="brand" href="#home" data-go="home">▦ SUPERMERCADO<small>GESTIÓN DE PEDIDOS</small></a><div class="tools">${user?`<span class="badge">${user.role==='admin'?'◆ Admin':'○ Usuario'}</span>`:''}<button id="theme" aria-label="Cambiar modo de color">${document.body.classList.contains('dark')?'☀ Claro':'☾ Oscuro'}</button>${user?'<button id="logout">Cerrar sesión</button>':''}</div></div><nav aria-label="Menú principal"><button class="menu-toggle" aria-expanded="false" id="menu">☰ Menú</button><div class="nav-inner" id="navlinks">${nav}</div></nav>`;$('#footer').innerHTML=`<div class="spread"><div><div class="links">${links().map(([k,t])=>`<a href="#${k}" data-go="${k}">${t}</a>`).join('')}</div><small>© 2026 Supermercado · Gestión de Pedidos</small></div><div><span>Redes sociales</span><div class="help" style="color:inherit">Enlaces pendientes de definir por la empresa.</div></div></div>`;$('#theme').onclick=()=>{document.body.classList.toggle('dark');storage.setItem('pedidos-theme',document.body.classList.contains('dark')?'dark':'light');$('#theme').textContent=document.body.classList.contains('dark')?'☀ Claro':'☾ Oscuro';};$('#menu').onclick=()=>{const open=$('#navlinks').classList.toggle('open');$('#menu').setAttribute('aria-expanded',open);};if(user)$('#logout').onclick=()=>{const done=()=>{user=null;go('home',null,true);};dirty?modal('Cerrar sesión','Se perderán los cambios sin guardar.',done,'Cerrar sesión'):done();};
+function render(){const nav=links().map(([k,t])=>`<a href="#${k}" data-go="${k}" class="${view===k?'active':''}" ${view===k?'aria-current="page"':''}>${t}</a>`).join('');$('#header').innerHTML=`<div class="top"><a class="brand" href="#home" data-go="home">▦ SUPERMERCADO<small>GESTIÓN DE PEDIDOS</small></a><div class="tools">${user?`<span class="badge">${user.role==='admin'?'◆ Admin':'○ Usuario'}</span>`:''}<button id="theme" aria-label="Cambiar modo de color">${document.body.classList.contains('dark')?'☀ Claro':'☾ Oscuro'}</button>${user?'<button id="logout">Cerrar sesión</button>':''}</div></div><nav aria-label="Menú principal"><button class="menu-toggle" aria-expanded="false" id="menu">☰ Menú</button><div class="nav-inner" id="navlinks">${nav}</div></nav>`;$('#footer').innerHTML=`<div class="spread"><div><div class="links">${links().map(([k,t])=>`<a href="#${k}" data-go="${k}">${t}</a>`).join('')}</div><small>© 2026 Supermercado · Gestión de Pedidos</small></div><div><span>Redes sociales</span><div class="help" style="color:inherit">Enlaces pendientes de definir por la empresa.</div></div></div>`;$('#theme').onclick=()=>{document.body.classList.toggle('dark');storage.setItem('pedidos-theme',document.body.classList.contains('dark')?'dark':'light');$('#theme').textContent=document.body.classList.contains('dark')?'☀ Claro':'☾ Oscuro';};$('#menu').onclick=()=>{const open=$('#navlinks').classList.toggle('open');$('#menu').setAttribute('aria-expanded',open);};if(user)$('#logout').onclick=()=>{const done=async()=>{try{await DBCloud.signOut();user=null;go('home',null,true);}catch(error){tell(error.message,true);}};dirty?modal('Cerrar sesión','Se perderán los cambios sin guardar.',done,'Cerrar sesión'):done();};
 if(!user){login();return;}const allowed=user.role==='admin'?['home','products','product','processing','review']:['home','order','orders'];if(!allowed.includes(view))view='home';$('#main').innerHTML='<div id="content"></div><div id="message" role="status" aria-live="polite"></div>';({home:dashboard,products:products,product:productForm,order:orderForm,orders:orderList,processing:orderList,review:review})[view]();}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(a.dataset.go);}});
 function login(){$('#main').innerHTML=`<section class="panel login"><div class="eyebrow">BIENVENIDO</div><h1>Iniciar sesión</h1><p class="muted">Ingresa a la gestión de pedidos.</p><form id="loginForm" class="stack"><label>Usuario<input name="username" required autocomplete="username" maxlength="40"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password"></label><button class="primary">Ingresar</button></form><div id="message" role="alert"></div><details style="margin-top:22px"><summary>Credenciales de demostración</summary><p>Admin: <b>admin</b> / <b>Admin123</b><br>Usuario: <b>user</b> / <b>User123</b></p><p class="help">Prototipo local. Los datos se guardan en este navegador. El bloqueo dura 60 segundos.</p></details></section>`;$('#loginForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=f.get('username').trim(),pass=f.get('password'),key='pedidos-access-'+name;let a=JSON.parse(storage.getItem(key)||'{"count":0,"until":0}');if(a.until>Date.now()){modal('Acceso bloqueado',`Tres intentos fallidos. Intenta nuevamente en ${Math.ceil((a.until-Date.now())/1000)} segundos.`);return;}if(a.until)a={count:0,until:0};if(!users[name]||users[name].password!==pass){a.count++;if(a.count>=3){a.until=Date.now()+60000;modal('Acceso bloqueado','Se alcanzaron tres intentos fallidos. Espera 60 segundos para volver a intentar.');}storage.setItem(key,JSON.stringify(a));tell(!users[name]?'Usuario inexistente.':'Contraseña incorrecta. Intento '+a.count+' de 3.',true);return;}storage.removeItem(key);user={username:name,...users[name]};go('home',null,true);};}
@@ -229,13 +494,13 @@ render();
 // Integración final conforme al PDF RIU. Reutiliza la plantilla y navegación.
 function showErrors(error,form){const fields=error.fields||{};for(const [name] of Object.entries(fields)){const el=form.elements.namedItem(name);if(el)el.setAttribute('aria-invalid','true');}tell(error.message,true);modal('Revisa el formulario',error.message);}
 function login(){$('#main').innerHTML=`<section class="panel login"><div class="eyebrow">BIENVENIDO</div><h1>Iniciar sesión</h1><p class="muted">Ingresa a la gestión de pedidos.</p><form id="loginForm" class="stack" novalidate><label>Usuario<input name="username" required autocomplete="username" maxlength="40" pattern="[A-Za-z0-9]+"></label><label>Contraseña<input name="password" type="password" required autocomplete="current-password" pattern="[A-Za-z0-9]+"></label><button class="primary">Ingresar</button></form><div id="message" role="alert"></div><details style="margin-top:22px"><summary>Credenciales de demostración</summary><p>Admin: <b>admin</b> / <b>Admin123</b><br>Usuario: <b>user</b> / <b>User123</b></p><p class="help">Prototipo local. Datos ficticios guardados en este navegador. Bloqueo de 60 segundos.</p></details></section>`;$('#loginForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=f.get('username').trim(),pass=f.get('password');if(!/^[A-Za-z0-9]+$/.test(name)||!/^[A-Za-z0-9]+$/.test(pass)){showErrors(Object.assign(Error('Usuario y contraseña son obligatorios y alfanuméricos.'),{fields:{username:'',password:''}}),e.target);return;}const key='pedidos-access-'+name;let state;try{state=JSON.parse(storage.getItem(key))||{count:0,until:0};}catch{state={count:0,until:0};}const result=Core.loginAttempt(users,state,name,pass);storage.setItem(key,JSON.stringify(result.state));if(!result.ok){tell(result.message,true);if(result.blocked)modal('Acceso bloqueado','Tres intentos fallidos. Espera 60 segundos desde el bloqueo para volver a intentar.');return;}storage.removeItem(key);user={username:name,...users[name]};go('home',null,true);};}
-function products(){$('#content').innerHTML=`<div class="eyebrow">ADMINISTRACIÓN / CATÁLOGO</div><h1>Productos</h1><p class="muted">Selecciona un producto para editarlo o eliminarlo.</p><section class="panel"><h2>Catálogo</h2><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Producto Número</th><th>Nombre</th><th>Cantidad</th><th>Valor</th><th>Estado</th></tr></thead><tbody>${db.products.map(p=>`<tr><td><input type="checkbox" name="selection" value="${p.id}" aria-label="Seleccionar ${esc(p.name)}"></td><td>${p.id}</td><td>${esc(p.name)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td><span class="badge">${p.enabled?'✓ Habilitado':'⊘ Deshabilitado'}</span></td></tr>`).join('')||'<tr><td colspan="6">No hay productos.</td></tr>'}</tbody></table></div><div class="actions"><button id="addProduct" class="primary">Ingresar</button><button id="editProduct">Editar</button><button id="deleteProduct" class="danger">Eliminar</button></div></section>`;bindSelection();$('#addProduct').onclick=()=>go('product');$('#editProduct').onclick=()=>{if(needSelected())go('product',selected);};$('#deleteProduct').onclick=()=>{if(!needSelected())return;if(Core.used(db,selected)){modal('Producto en uso','No se puede eliminar porque tiene pedidos o histórico asociados.');return;}const id=selected;modal('Eliminar producto','¿Confirmas la eliminación del producto seleccionado?',()=>{Core.removeProduct(db,id);save();go('products',null,true);tell('Producto eliminado.');},'Eliminar');};}
-function productForm(){const p=db.products.find(p=>p.id===editId),inUse=p&&Core.used(db,p.id),locked=p&&(inUse||!p.enabled);$('#content').innerHTML=`<div class="eyebrow">PRODUCTOS / ${p?'EDITAR':'INGRESAR'}</div><h1>${p?'Editar':'Ingresar'} Producto</h1><form id="productForm" class="panel" novalidate><div class="grid">${field('productNumber','Producto Número',p?.id||db.nextProduct,'text','readonly')}${field('name','Nombre',p?.name||'','text','required maxlength="255"')}${field('qty','Cantidad',p?.qty??0,'number','required min="0" step="1" inputmode="numeric"')}${field('price','Valor (CLP)',p?.price||'','number',`required min="1" step="1" inputmode="numeric" ${locked?'readonly':''}`)}<label>Estado<select name="enabled"><option value="true">Habilitado</option><option value="false">Deshabilitado</option></select></label><p class="help">Cantidad 0 fuerza Deshabilitado.${locked?' Valor bloqueado por estado o uso.':''}${inUse?' No se permite deshabilitar manualmente mientras esté en uso.':''}</p></div><div class="actions"><button type="button" id="backProduct">← Volver</button><button type="button" id="clearProduct">Borrar</button><button class="primary">Guardar</button></div></form>`;const f=$('#productForm');f.elements.enabled.value=String(p?.enabled??false);const update=()=>{const zero=f.elements.qty.value!==''&&Number(f.elements.qty.value)===0;if(zero)f.elements.enabled.value='false';else if(inUse)f.elements.enabled.value='true';f.elements.enabled.disabled=zero||Boolean(inUse);};update();f.oninput=()=>{dirty=true;update();};f.onchange=()=>{dirty=true;update();};$('#backProduct').onclick=()=>modal('Volver a Productos','Se cerrará el formulario. Los cambios sin guardar se perderán.',()=>go('products',null,true),'Volver');$('#clearProduct').onclick=()=>modal('Borrar formulario','Se borrarán los campos editables. Se conservarán el número y los valores bloqueados.',()=>{f.elements.name.value='';f.elements.qty.value=0;if(!locked)f.elements.price.value='';dirty=true;update();},'Borrar');f.onsubmit=e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(f));data.enabled=f.elements.enabled.value;Core.product(db,data,editId);save();go('products',null,true);tell('Producto guardado.');}catch(err){f.querySelectorAll('input[required]').forEach(i=>i.setAttribute('aria-invalid',String(!i.checkValidity())));showErrors(err,f);}};}
-function orderForm(){const o=db.orders.find(o=>o.id===editId&&o.owner===user.username&&o.status==='Ingresado');if(editId&&!o){go('orders',null,true);return;}rows=o?o.items.map(i=>({...i,query:i.name})):[];while(rows.length<5)rows.push(Core.blankRow());$('#content').innerHTML=`<div class="eyebrow">PEDIDOS / ${o?'EDITAR':'INGRESO'}</div><h1>${o?'Editar pedido N° '+o.id:'Ingreso de pedido'}</h1><p class="muted">Completa los datos y al menos un producto. Las filas completamente vacías no se envían.</p><form id="orderForm" class="panel" novalidate><h2>Datos del cliente</h2><div class="grid">${field('name','Nombre completo',o?.customer.name,'text','required maxlength="255"')}${field('run','RUN',o?.customer.run,'text','required maxlength="255" placeholder="12.345.678-5"')}${field('phone','Teléfono',o?.customer.phone,'tel','required maxlength="13" placeholder="+56987654321"')}${field('email','Correo electrónico',o?.customer.email,'email','required')}${field('address','Dirección',o?.customer.address,'text','required maxlength="255"')}</div><h2 style="margin-top:28px">Detalle pedido</h2><div class="actions"><button type="button" id="addRow">+ Agregar fila</button><button type="button" id="removeBlank">− Eliminar fila vacía</button></div><p class="help">Busca desde 3 letras consecutivas. Cantidad de 1 a 100. Eliminar fila conserva los productos ingresados y al menos una fila vacía.</p><div class="table-wrap" id="detailWrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody id="orderRows"></tbody></table></div><label class="total">Total<input id="total" readonly aria-label="Total del pedido" value="$0"></label><div class="actions"><button type="button" id="clearOrder">Borrar</button><button class="primary">${o?'Guardar cambios':'Enviar pedido'}</button></div></form>`;renderRows();$('#orderForm').oninput=()=>dirty=true;$('#addRow').onclick=()=>{rows.push(Core.blankRow());dirty=true;renderRows();};$('#removeBlank').onclick=()=>{Core.removeBlank(rows);dirty=true;renderRows();tell('Se eliminan solo filas vacías; los productos ingresados se conservan.');};$('#clearOrder').onclick=()=>modal('Borrar pedido','Se vaciarán los datos del cliente y todas las filas.',()=>{const f=$('#orderForm');f.querySelectorAll('.grid input').forEach(i=>i.value='');rows=Array.from({length:5},Core.blankRow);dirty=true;renderRows();},'Borrar');$('#orderForm').onsubmit=e=>{e.preventDefault();try{const c=Object.fromEntries(new FormData(e.target));Core.saveOrder(db,c,rows,user.username,editId);save();go('orders',null,true);tell('Pedido ingresado correctamente.');}catch(err){e.target.querySelectorAll('.detail-row').forEach((tr,i)=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId)),invalid=Core.populated(r)&&(!p||!p.enabled||!Number.isInteger(Number(r.qty))||Number(r.qty)<1||Number(r.qty)>100||Number(r.qty)>(p?.qty||0));tr.querySelectorAll('input:not([readonly]),select').forEach(x=>x.setAttribute('aria-invalid',String(invalid)));});showErrors(err,e.target);}};}
+function products(){$('#content').innerHTML=`<div class="eyebrow">ADMINISTRACIÓN / CATÁLOGO</div><h1>Productos</h1><p class="muted">Selecciona un producto para editarlo o eliminarlo.</p><section class="panel"><h2>Catálogo</h2><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Producto Número</th><th>Nombre</th><th>Cantidad</th><th>Valor</th><th>Estado</th></tr></thead><tbody>${db.products.map(p=>`<tr><td><input type="checkbox" name="selection" value="${p.id}" aria-label="Seleccionar ${esc(p.name)}"></td><td>${p.id}</td><td>${esc(p.name)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td><span class="badge">${p.enabled?'✓ Habilitado':'⊘ Deshabilitado'}</span></td></tr>`).join('')||'<tr><td colspan="6">No hay productos.</td></tr>'}</tbody></table></div><div class="actions"><button id="addProduct" class="primary">Ingresar</button><button id="editProduct">Editar</button><button id="deleteProduct" class="danger">Eliminar</button></div></section>`;bindSelection();$('#addProduct').onclick=()=>go('product');$('#editProduct').onclick=()=>{if(needSelected())go('product',selected);};$('#deleteProduct').onclick=()=>{if(!needSelected())return;if(Core.used(db,selected)){modal('Producto en uso','No se puede eliminar porque tiene pedidos o histórico asociados.');return;}const id=selected;modal('Eliminar producto','¿Confirmas la eliminación del producto seleccionado?',async()=>{Core.removeProduct(db,id);await save();go('products',null,true);tell('Producto eliminado.');},'Eliminar');};}
+function productForm(){const p=db.products.find(p=>p.id===editId),inUse=p&&Core.used(db,p.id),locked=p&&(inUse||!p.enabled);$('#content').innerHTML=`<div class="eyebrow">PRODUCTOS / ${p?'EDITAR':'INGRESAR'}</div><h1>${p?'Editar':'Ingresar'} Producto</h1><form id="productForm" class="panel" novalidate><div class="grid">${field('productNumber','Producto Número',p?.id||db.nextProduct,'text','readonly')}${field('name','Nombre',p?.name||'','text','required maxlength="255"')}${field('qty','Cantidad',p?.qty??0,'number','required min="0" step="1" inputmode="numeric"')}${field('price','Valor (CLP)',p?.price||'','number',`required min="1" step="1" inputmode="numeric" ${locked?'readonly':''}`)}<label>Estado<select name="enabled"><option value="true">Habilitado</option><option value="false">Deshabilitado</option></select></label><p class="help">Cantidad 0 fuerza Deshabilitado.${locked?' Valor bloqueado por estado o uso.':''}${inUse?' No se permite deshabilitar manualmente mientras esté en uso.':''}</p></div><div class="actions"><button type="button" id="backProduct">← Volver</button><button type="button" id="clearProduct">Borrar</button><button class="primary">Guardar</button></div></form>`;const f=$('#productForm');f.elements.enabled.value=String(p?.enabled??false);const update=()=>{const zero=f.elements.qty.value!==''&&Number(f.elements.qty.value)===0;if(zero)f.elements.enabled.value='false';else if(inUse)f.elements.enabled.value='true';f.elements.enabled.disabled=zero||Boolean(inUse);};update();f.oninput=()=>{dirty=true;update();};f.onchange=()=>{dirty=true;update();};$('#backProduct').onclick=()=>modal('Volver a Productos','Se cerrará el formulario. Los cambios sin guardar se perderán.',()=>go('products',null,true),'Volver');$('#clearProduct').onclick=()=>modal('Borrar formulario','Se borrarán los campos editables. Se conservarán el número y los valores bloqueados.',()=>{f.elements.name.value='';f.elements.qty.value=0;if(!locked)f.elements.price.value='';dirty=true;update();},'Borrar');f.onsubmit=async e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(f));data.enabled=f.elements.enabled.value;Core.product(db,data,editId);await save();go('products',null,true);tell('Producto guardado.');}catch(err){f.querySelectorAll('input[required]').forEach(i=>i.setAttribute('aria-invalid',String(!i.checkValidity())));showErrors(err,f);}};}
+function orderForm(){const o=db.orders.find(o=>o.id===editId&&o.owner===user.username&&o.status==='Ingresado');if(editId&&!o){go('orders',null,true);return;}rows=o?o.items.map(i=>({...i,query:i.name})):[];while(rows.length<5)rows.push(Core.blankRow());$('#content').innerHTML=`<div class="eyebrow">PEDIDOS / ${o?'EDITAR':'INGRESO'}</div><h1>${o?'Editar pedido N° '+o.id:'Ingreso de pedido'}</h1><p class="muted">Completa los datos y al menos un producto. Las filas completamente vacías no se envían.</p><form id="orderForm" class="panel" novalidate><h2>Datos del cliente</h2><div class="grid">${field('name','Nombre completo',o?.customer.name,'text','required maxlength="255"')}${field('run','RUN',o?.customer.run,'text','required maxlength="255" placeholder="12.345.678-5"')}${field('phone','Teléfono',o?.customer.phone,'tel','required maxlength="13" placeholder="+56987654321"')}${field('email','Correo electrónico',o?.customer.email,'email','required')}${field('address','Dirección',o?.customer.address,'text','required maxlength="255"')}</div><h2 style="margin-top:28px">Detalle pedido</h2><div class="actions"><button type="button" id="addRow">+ Agregar fila</button><button type="button" id="removeBlank">− Eliminar fila vacía</button></div><p class="help">Busca desde 3 letras consecutivas. Cantidad de 1 a 100. Eliminar fila conserva los productos ingresados y al menos una fila vacía.</p><div class="table-wrap" id="detailWrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody id="orderRows"></tbody></table></div><label class="total">Total<input id="total" readonly aria-label="Total del pedido" value="$0"></label><div class="actions"><button type="button" id="clearOrder">Borrar</button><button class="primary">${o?'Guardar cambios':'Enviar pedido'}</button></div></form>`;renderRows();$('#orderForm').oninput=()=>dirty=true;$('#addRow').onclick=()=>{rows.push(Core.blankRow());dirty=true;renderRows();};$('#removeBlank').onclick=()=>{Core.removeBlank(rows);dirty=true;renderRows();tell('Se eliminan solo filas vacías; los productos ingresados se conservan.');};$('#clearOrder').onclick=()=>modal('Borrar pedido','Se vaciarán los datos del cliente y todas las filas.',()=>{const f=$('#orderForm');f.querySelectorAll('.grid input').forEach(i=>i.value='');rows=Array.from({length:5},Core.blankRow);dirty=true;renderRows();},'Borrar');$('#orderForm').onsubmit=async e=>{e.preventDefault();try{const c=Object.fromEntries(new FormData(e.target));Core.saveOrder(db,c,rows,user.username,editId);await save();go('orders',null,true);tell('Pedido ingresado correctamente.');}catch(err){e.target.querySelectorAll('.detail-row').forEach((tr,i)=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId)),invalid=Core.populated(r)&&(!p||!p.enabled||!Number.isInteger(Number(r.qty))||Number(r.qty)<1||Number(r.qty)>100||Number(r.qty)>(p?.qty||0));tr.querySelectorAll('input:not([readonly]),select').forEach(x=>x.setAttribute('aria-invalid',String(invalid)));});showErrors(err,e.target);}};}
 function renderRows(){const available=()=>db.products.filter(product=>product.enabled&&product.qty>0);$('#orderRows').innerHTML=rows.map((r,i)=>{const p=db.products.find(p=>p.id===Number(r.productId)),query=r.query||p?.name||'',results=query?Core.search(db,query):available();return `<tr class="detail-row"><td><input type="number" min="1" max="100" step="1" inputmode="numeric" value="${esc(r.qty)}" data-qty="${i}" aria-label="Cantidad fila ${i+1}"></td><td><label class="help">Buscar producto<input type="search" data-search="${i}" value="${esc(query)}" placeholder="Buscar o seleccionar del catálogo" aria-label="Buscar producto fila ${i+1}"></label><select data-product="${i}" aria-label="Producto fila ${i+1}"><option value="">${results.length?'Selecciona un producto':'Escribe 3 letras para buscar'}</option>${results.map(p=>`<option value="${p.id}" ${p.id===Number(r.productId)?'selected':''}>${esc(p.name)} · stock ${p.qty}</option>`).join('')}</select><span class="help" data-search-status="${i}" role="status">${query?'':results.length+' productos disponibles.'}</span></td><td><input readonly value="${money(p?.price||0)}" aria-label="Valor unitario fila ${i+1}" data-unit="${i}"></td><td><input readonly value="${money((p?.price||0)*Number(r.qty||0))}" aria-label="Valor venta fila ${i+1}" data-line="${i}"></td></tr>`;}).join('');$('#detailWrap').classList.toggle('long-detail',rows.length>10);const calc=i=>{const r=rows[i],p=db.products.find(p=>p.id===Number(r.productId));document.querySelector(`[data-unit="${i}"]`).value=money(p?.price||0);document.querySelector(`[data-line="${i}"]`).value=money((p?.price||0)*Number(r.qty||0));updateTotal();};document.querySelectorAll('[data-qty]').forEach(el=>el.oninput=()=>{rows[el.dataset.qty].qty=el.value;dirty=true;calc(el.dataset.qty);});document.querySelectorAll('[data-search]').forEach(el=>el.oninput=()=>{const i=el.dataset.search,r=rows[i],term=el.value.trim();r.query=el.value;r.productId='';dirty=true;const results=term?Core.search(db,term):available(),s=document.querySelector(`[data-product="${i}"]`);s.innerHTML=`<option value="">${term&&term.length<3?'Escribe 3 letras para buscar':'Selecciona un producto'}</option>`+results.map(p=>`<option value="${p.id}">${esc(p.name)} · stock ${p.qty}</option>`).join('');document.querySelector(`[data-search-status="${i}"]`).textContent=!term?results.length+' productos disponibles.':term.length<3?'Escribe al menos 3 letras.':results.length?results.length+' resultados.':'Sin coincidencias.';calc(i);});document.querySelectorAll('[data-product]').forEach(el=>el.onchange=()=>{rows[el.dataset.product].productId=el.value;dirty=true;calc(el.dataset.product);});updateTotal();}
 function updateTotal(){const total=rows.reduce((a,r)=>a+(db.products.find(p=>p.id===Number(r.productId))?.price||0)*Number(r.qty||0),0);if($('#total'))$('#total').value=money(Number.isFinite(total)?total:0);}
-function orderList(){const admin=user.role==='admin',list=db.orders.filter(o=>admin||o.owner===user.username);$('#content').innerHTML=`<div class="eyebrow">${admin?'ADMINISTRACIÓN / PASO 1 DE 2':'PEDIDOS / CONSULTA'}</div><h1>${admin?'Procesamiento de Pedido':'Pedido Ingresado'}</h1><p class="muted">Selecciona una sola fila para continuar.</p><section class="panel"><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Número Pedido</th><th>Nombre completo</th><th>Correo</th><th>Teléfono</th><th>Total</th><th>Estado</th></tr></thead><tbody>${list.map(o=>`<tr><td><input type="checkbox" name="selection" value="${o.id}" aria-label="Seleccionar pedido ${o.id}"></td><td>${o.id}</td><td>${esc(o.customer.name)}</td><td>${esc(o.customer.email)}</td><td>${esc(o.customer.phone)}</td><td>${money(o.total)}</td><td><span class="badge">${esc(o.status)}${o.destination?' · '+esc(o.destination):''}</span></td></tr>`).join('')||'<tr><td colspan="7">Todavía no hay pedidos.</td></tr>'}</tbody></table></div><div class="actions">${admin?'<button id="processOrder" class="primary">Procesar →</button>':'<button id="editOrder">Editar</button><button id="deleteOrder" class="danger">Eliminar</button><button class="primary" data-go="order">+ Nuevo pedido</button>'}<button id="detailOrder">Ver detalle</button></div></section>`;bindSelection();const choose=()=>{if(!needSelected())return null;const o=db.orders.find(o=>o.id===selected),allowed=admin?['Ingresado','Pendiente']:['Ingresado'];if(!allowed.includes(o.status)){tell('El pedido ya fue procesado y no permite esta acción.',true);return null;}return o;};$('#detailOrder').onclick=()=>{if(!needSelected())return;const o=db.orders.find(o=>o.id===selected);modal('Detalle del pedido N° '+o.id,o.customer.address+' · '+o.items.map(i=>i.qty+' × '+i.name+' ('+money(i.price)+')').join(' · ')+' · Total: '+money(o.total)+' · '+o.status);};if(admin)$('#processOrder').onclick=()=>{const o=choose();if(o)go('review',o.id);};else{$('#editOrder').onclick=()=>{const o=choose();if(o)go('order',o.id);};$('#deleteOrder').onclick=()=>{const o=choose();if(o)modal('Eliminar pedido N° '+o.id,'¿Confirmas la eliminación del pedido?',()=>{Core.removeOrder(db,o.id,user.username);save();go('orders',null,true);tell('Pedido eliminado.');},'Eliminar');};}}
-function review(){const o=db.orders.find(o=>o.id===editId&&['Ingresado','Pendiente'].includes(o.status));if(!o){go('processing',null,true);return;}$('#content').innerHTML=`<div class="eyebrow">PROCESAMIENTO / PASO 2 DE 2</div><h1>Visto Bueno · Pedido N° ${o.id}</h1><div class="step"><span>✓ 1. Selección</span><span>2. Visto Bueno</span></div><form id="reviewForm" class="panel"><h2>Datos del cliente</h2><div class="grid">${Object.entries({name:'Nombre completo',run:'RUN',phone:'Teléfono',email:'Correo',address:'Dirección'}).map(([k,v])=>field(k,v,o.customer[k],'text','readonly')).join('')}</div><div class="table-wrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${i.qty}</td><td>${esc(i.name)}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table></div><label class="total">Total<input readonly value="${money(o.total)}"></label><div class="grid"><label>V.B.<select name="vb" required><option value="">Selecciona</option><option>Sí</option><option>No</option><option>Pendiente</option></select></label><label>Enviar<select name="destination" required disabled><option value="">Selecciona destino</option><option>Producción</option><option>Bodega</option></select></label></div><p class="help">Selecciona V.B. para habilitar Enviar y completa ambos selectores para habilitar Aceptar.</p><div class="actions"><button type="button" id="backReview">← Volver</button><button id="accept" class="primary" disabled>Aceptar</button></div></form>`;$('#backReview').onclick=()=>go('processing');const form=$('#reviewForm'),vb=form.elements.namedItem('vb'),destination=form.elements.namedItem('destination');const syncReview=()=>{dirty=true;destination.disabled=!vb.value;if(!vb.value)destination.value='';$('#accept').disabled=!vb.value||!destination.value;};vb.addEventListener('input',syncReview);vb.addEventListener('change',syncReview);destination.addEventListener('input',syncReview);destination.addEventListener('change',syncReview);syncReview();form.onsubmit=e=>{e.preventDefault();try{Core.process(db,o.id,e.target.elements.vb.value,e.target.elements.destination.value);save();go('processing',null,true);tell('Pedido procesado correctamente.');}catch(err){showErrors(err,e.target);}};}
+function orderList(){const admin=user.role==='admin',list=db.orders.filter(o=>admin||o.owner===user.username);$('#content').innerHTML=`<div class="eyebrow">${admin?'ADMINISTRACIÓN / PASO 1 DE 2':'PEDIDOS / CONSULTA'}</div><h1>${admin?'Procesamiento de Pedido':'Pedido Ingresado'}</h1><p class="muted">Selecciona una sola fila para continuar.</p><section class="panel"><div class="table-wrap"><table><thead><tr><th>Seleccionar</th><th>Número Pedido</th><th>Nombre completo</th><th>Correo</th><th>Teléfono</th><th>Total</th><th>Estado</th></tr></thead><tbody>${list.map(o=>`<tr><td><input type="checkbox" name="selection" value="${o.id}" aria-label="Seleccionar pedido ${o.id}"></td><td>${o.id}</td><td>${esc(o.customer.name)}</td><td>${esc(o.customer.email)}</td><td>${esc(o.customer.phone)}</td><td>${money(o.total)}</td><td><span class="badge">${esc(o.status)}${o.destination?' · '+esc(o.destination):''}</span></td></tr>`).join('')||'<tr><td colspan="7">Todavía no hay pedidos.</td></tr>'}</tbody></table></div><div class="actions">${admin?'<button id="processOrder" class="primary">Procesar →</button>':'<button id="editOrder">Editar</button><button id="deleteOrder" class="danger">Eliminar</button><button class="primary" data-go="order">+ Nuevo pedido</button>'}<button id="detailOrder">Ver detalle</button></div></section>`;bindSelection();const choose=()=>{if(!needSelected())return null;const o=db.orders.find(o=>o.id===selected),allowed=admin?['Ingresado','Pendiente']:['Ingresado'];if(!allowed.includes(o.status)){tell('El pedido ya fue procesado y no permite esta acción.',true);return null;}return o;};$('#detailOrder').onclick=()=>{if(!needSelected())return;const o=db.orders.find(o=>o.id===selected);modal('Detalle del pedido N° '+o.id,o.customer.address+' · '+o.items.map(i=>i.qty+' × '+i.name+' ('+money(i.price)+')').join(' · ')+' · Total: '+money(o.total)+' · '+o.status);};if(admin)$('#processOrder').onclick=()=>{const o=choose();if(o)go('review',o.id);};else{$('#editOrder').onclick=()=>{const o=choose();if(o)go('order',o.id);};$('#deleteOrder').onclick=()=>{const o=choose();if(o)modal('Eliminar pedido N° '+o.id,'¿Confirmas la eliminación del pedido?',async()=>{Core.removeOrder(db,o.id,user.username);await save();go('orders',null,true);tell('Pedido eliminado.');},'Eliminar');};}}
+function review(){const o=db.orders.find(o=>o.id===editId&&['Ingresado','Pendiente'].includes(o.status));if(!o){go('processing',null,true);return;}$('#content').innerHTML=`<div class="eyebrow">PROCESAMIENTO / PASO 2 DE 2</div><h1>Visto Bueno · Pedido N° ${o.id}</h1><div class="step"><span>✓ 1. Selección</span><span>2. Visto Bueno</span></div><form id="reviewForm" class="panel"><h2>Datos del cliente</h2><div class="grid">${Object.entries({name:'Nombre completo',run:'RUN',phone:'Teléfono',email:'Correo',address:'Dirección'}).map(([k,v])=>field(k,v,o.customer[k],'text','readonly')).join('')}</div><div class="table-wrap"><table><thead><tr><th>Cantidad</th><th>Producto</th><th>Valor unitario</th><th>Valor venta</th></tr></thead><tbody>${o.items.map(i=>`<tr><td>${i.qty}</td><td>${esc(i.name)}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table></div><label class="total">Total<input readonly value="${money(o.total)}"></label><div class="grid"><label>V.B.<select name="vb" required><option value="">Selecciona</option><option>Sí</option><option>No</option><option>Pendiente</option></select></label><label>Enviar<select name="destination" required disabled><option value="">Selecciona destino</option><option>Producción</option><option>Bodega</option></select></label></div><p class="help">Selecciona V.B. para habilitar Enviar y completa ambos selectores para habilitar Aceptar.</p><div class="actions"><button type="button" id="backReview">← Volver</button><button id="accept" class="primary" disabled>Aceptar</button></div></form>`;$('#backReview').onclick=()=>go('processing');const form=$('#reviewForm'),vb=form.elements.namedItem('vb'),destination=form.elements.namedItem('destination');const syncReview=()=>{dirty=true;destination.disabled=!vb.value;if(!vb.value)destination.value='';$('#accept').disabled=!vb.value||!destination.value;};vb.addEventListener('input',syncReview);vb.addEventListener('change',syncReview);destination.addEventListener('input',syncReview);destination.addEventListener('change',syncReview);syncReview();form.onsubmit=async e=>{e.preventDefault();try{Core.process(db,o.id,e.target.elements.vb.value,e.target.elements.destination.value);await save();go('processing',null,true);tell('Pedido procesado correctamente.');}catch(err){showErrors(err,e.target);}};}
 document.addEventListener('input',e=>{if(e.target.hasAttribute?.('aria-invalid'))e.target.removeAttribute('aria-invalid');});
 users.admin.password='Admin123';users.user.password='User123';
 // Destinos de interés públicos; no se presentan como cuentas oficiales de la marca.
@@ -267,10 +532,10 @@ const icon=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const loginOriginal=login;
 login=function(){loginOriginal();const main=$('#main'),panel=main.querySelector('.login'),layout=document.createElement('div');layout.className='login-layout';layout.innerHTML=`<aside class="login-story"><div><div class="eyebrow">SUPERMERCADO · OPERACIONES</div><h2>Todo tu local.<br>En un solo lugar.</h2><p>Organiza tus productos, recibe pedidos y acompaña cada solicitud hasta su aprobación.</p><div class="mini-order" aria-hidden="true"><div class="spread"><b>Un flujo más claro</b><span>01 — 03</span></div><hr><p>01 &nbsp; Registra tu pedido</p><p>02 &nbsp; Revisa los productos</p><p>03 &nbsp; Aprueba y envía a destino</p></div></div><p class="story-note">Interfaces de Usuario · Universidad de Talca<br>Prototipo académico · 2026</p></aside>`;main.append(layout);layout.append(panel);panel.querySelector('details')?.remove();const password=panel.querySelector('[name=password]'),wrap=document.createElement('div');wrap.className='password-control';password.before(wrap);wrap.append(password);const toggle=document.createElement('button');toggle.type='button';toggle.textContent='Mostrar';toggle.setAttribute('aria-label','Mostrar contraseña');toggle.onclick=()=>{const visible=password.type==='password';password.type=visible?'text':'password';toggle.textContent=visible?'Ocultar':'Mostrar';toggle.setAttribute('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');};wrap.append(toggle);const demo=document.createElement('div');demo.className='demo-access';demo.innerHTML='<div class="eyebrow">Explora la demostración</div><div class="demo-buttons"><button type="button" data-demo="user">Perfil usuario</button><button type="button" data-demo="admin">Perfil administrador</button></div><p>Completa las credenciales de ejemplo. Luego pulsa Ingresar.<br>Los datos se guardan únicamente en este navegador.</p>';panel.append(demo);demo.querySelectorAll('[data-demo]').forEach(button=>button.onclick=()=>{const name=button.dataset.demo;panel.querySelector('[name=username]').value=name;password.value=name==='admin'?'Admin123':'User123';panel.querySelector('button.primary').focus();});};
 dashboard=function(){const admin=user.role==='admin',own=db.orders.filter(o=>admin||o.owner===user.username),counts=['Ingresado','Pendiente','Aprobado','Rechazado'].map(s=>own.filter(o=>o.status===s).length),colors=['#759bcc','#dfb651','#45966b','#c98172'];const metrics=[['orders','Pedidos ingresados',counts[0],'Por revisar'],['clock','En espera',counts[1],'Pendientes de resolución'],['check','Aprobados',counts[2],'Enviados a su destino'],['box','Productos disponibles',db.products.filter(p=>p.enabled&&p.qty>0).length,'Catálogo habilitado']];$('#content').innerHTML=`<div class="hero-panel"><div><div class="eyebrow">TU CENTRO DE OPERACIONES</div><h1>Bienvenido ${esc(user.username)}</h1><p>${admin?'Una mirada al catálogo y a los pedidos que necesitan tu atención.':'Crea tus pedidos, revisa sus detalles y consulta en qué estado se encuentran.'}</p></div><a class="btn" href="#${admin?'processing':'order'}" data-go="${admin?'processing':'order'}">${admin?'Revisar pedidos':'＋ Crear un pedido'} →</a></div><div class="cards">${metrics.map(([i,label,value,note])=>`<section class="panel"><span class="metric-icon">${icon(i)}</span><div class="metric-label">${label}</div><div class="metric">${value}</div><div class="metric-note">${note}</div></section>`).join('')}</div><div class="dashboard-section"><section class="panel"><div class="spread"><h2>Estado de los pedidos</h2><span class="badge">${own.length} en total</span></div>${own.length?`<div class="distribution" aria-label="Distribución por estado">${counts.map((n,i)=>`<span style="width:${n/own.length*100}%;background:${colors[i]}"></span>`).join('')}</div><div class="distribution-legend">${counts.map((n,i)=>`<span><i style="background:${colors[i]}"></i>${['Ingresados','Pendientes','Aprobados','Rechazados'][i]} ${n}</span>`).join('')}</div>`:'<p class="empty-help">Aquí verás el avance de tus pedidos cuando registres el primero.</p>'}</section><section class="panel"><h2>Accesos rápidos</h2><div class="quick-links">${links().slice(1).map(([k,label])=>`<a class="btn" href="#${k}" data-go="${k}">${label}<span>→</span></a>`).join('')}</div></section></div>`;};
-function loadDemoOrders(){modal('Agregar pedidos de ejemplo','Se agregarán seis pedidos ficticios al catálogo existente, sin borrar tus registros. Los pedidos aprobados descontarán algunas unidades de stock.',()=>{const available=db.products.filter(p=>p.enabled&&p.qty>=20);if(!available.length)throw Error('Necesitas al menos un producto habilitado con 20 unidades para cargar los ejemplos.');const snapshot=JSON.stringify(db);try{const names=['Ana Pérez','Diego Soto','Camila Rojas','Javiera Silva','Pedro Torres','Daniela Vera'];names.forEach((name,i)=>{const p=available[i%available.length],o=Core.saveOrder(db,{name,run:'12.345.678-5',phone:'+56987654321',email:`ejemplo${i+1}@example.com`,address:`Dirección ficticia ${i+1}`},[{productId:p.id,qty:i%3+1}],'user');if(i===1||i===4)Core.process(db,o.id,'Sí','Bodega');if(i===2)Core.process(db,o.id,'Pendiente','Producción');if(i===3)Core.process(db,o.id,'No','Bodega');});save();go('home',null,true);tell('Se agregaron seis pedidos ficticios. Cambia al perfil usuario para verlos también allí.');}catch(error){db=JSON.parse(snapshot);throw error;}},'Agregar ejemplos');}
+function loadDemoOrders(){modal('Agregar pedidos de ejemplo','Se agregarán seis pedidos ficticios al catálogo existente, sin borrar tus registros. Los pedidos aprobados descontarán algunas unidades de stock.',async()=>{const available=db.products.filter(p=>p.enabled&&p.qty>=20);if(!available.length)throw Error('Necesitas al menos un producto habilitado con 20 unidades para cargar los ejemplos.');const snapshot=JSON.stringify(db);try{const names=['Ana Pérez','Diego Soto','Camila Rojas','Javiera Silva','Pedro Torres','Daniela Vera'];names.forEach((name,i)=>{const p=available[i%available.length],o=Core.saveOrder(db,{name,run:'12.345.678-5',phone:'+56987654321',email:`ejemplo${i+1}@example.com`,address:`Dirección ficticia ${i+1}`},[{productId:p.id,qty:i%3+1}],'user');if(i===1||i===4)Core.process(db,o.id,'Sí','Bodega');if(i===2)Core.process(db,o.id,'Pendiente','Producción');if(i===3)Core.process(db,o.id,'No','Bodega');});await save();go('home',null,true);tell('Se agregaron seis pedidos ficticios. Cambia al perfil usuario para verlos también allí.');}catch(error){db=JSON.parse(snapshot);throw error;}},'Agregar ejemplos');}
 function polishTables(){document.querySelectorAll('#content table').forEach(table=>{if(table.querySelector('[data-qty]')||!table.querySelector('[name=selection]'))return;table.querySelectorAll('thead th').forEach((th,index)=>{if(index===0)return;const label=th.textContent,button=document.createElement('button');button.type='button';button.className='table-sort';button.textContent=label+' ↕';button.setAttribute('aria-label','Ordenar por '+label);let ascending=true;button.onclick=()=>{const rows=[...table.tBodies[0].rows];rows.sort((a,b)=>{const text=cell=>{const copy=cell?.cloneNode(true);copy?.querySelectorAll('.mobile-cell-label').forEach(label=>label.remove());return copy?.textContent||'';};const x=text(a.cells[index]),y=text(b.cells[index]);const numeric=/^(\$?[\d.]+)$/.test(x.trim())&&/^(\$?[\d.]+)$/.test(y.trim());return (numeric?Number(x.replace(/\D/g,''))-Number(y.replace(/\D/g,'')):x.localeCompare(y,'es',{numeric:true}))*(ascending?1:-1);});rows.forEach(row=>table.tBodies[0].append(row));table.querySelectorAll('th').forEach(h=>h.removeAttribute('aria-sort'));th.setAttribute('aria-sort',ascending?'ascending':'descending');ascending=!ascending;};th.replaceChildren(button);});});}
 const previousProfessionalRender=render;
-render=function(){previousProfessionalRender();const brand=$('.brand');if(brand)brand.innerHTML=`<span class="brand-mark">${icon('box')}</span><span>SUPERMERCADO<small>GESTIÓN DE PEDIDOS</small></span>`;document.querySelectorAll('.badge').forEach(b=>{const text=b.textContent;b.classList.add(text.includes('Aprobado')||text.includes('Habilitado')?'status-approved':text.includes('Pendiente')?'status-pending':text.includes('Rechazado')||text.includes('Deshabilitado')?'status-rejected':'status-new');});if(!user)return;const meta=document.createElement('div');meta.className='view-meta';meta.innerHTML=`<span>Operaciones / ${esc({home:'Resumen',products:'Productos',product:'Ficha de producto',orders:'Mis pedidos',order:'Nuevo pedido',processing:'Procesamiento',review:'Revisión'}[view]||view)}</span><time>${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</time><span class="demo-tag">Demostración local</span>`;$('#content').prepend(meta);if(view==='home'&&user.role==='admin'){const button=document.createElement('button');button.textContent='＋ Agregar pedidos de ejemplo';button.type='button';button.onclick=loadDemoOrders;$('#backupData')?.after(button);}if(view==='order'){document.querySelectorAll('#orderForm h2').forEach((h,i)=>{h.classList.add('form-heading');h.innerHTML=`<span>${i+1}</span>${h.textContent}`;});}polishTables();};
+render=function(){previousProfessionalRender();const brand=$('.brand');if(brand)brand.innerHTML=`<span class="brand-mark">${icon('box')}</span><span>SUPERMERCADO<small>GESTIÓN DE PEDIDOS</small></span>`;document.querySelectorAll('.badge').forEach(b=>{const text=b.textContent;b.classList.add(text.includes('Aprobado')||text.includes('Habilitado')?'status-approved':text.includes('Pendiente')?'status-pending':text.includes('Rechazado')||text.includes('Deshabilitado')?'status-rejected':'status-new');});if(!user)return;const meta=document.createElement('div');meta.className='view-meta';meta.innerHTML=`<span>Operaciones / ${esc({home:'Resumen',products:'Productos',product:'Ficha de producto',orders:'Mis pedidos',order:'Nuevo pedido',processing:'Procesamiento',review:'Revisión'}[view]||view)}</span><time>${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</time><span class="demo-tag">${DBCloud.isAuthenticated()?'Base compartida':'Demostración local'}</span>`;$('#content').prepend(meta);if(view==='home'&&user.role==='admin'&&!DBCloud.isAuthenticated()){const button=document.createElement('button');button.textContent='＋ Agregar pedidos de ejemplo';button.type='button';button.onclick=loadDemoOrders;$('#backupData')?.after(button);}if(view==='order'){document.querySelectorAll('#orderForm h2').forEach((h,i)=>{h.classList.add('form-heading');h.innerHTML=`<span>${i+1}</span>${h.textContent}`;});}polishTables();};
 render();
 
 </script><script>
@@ -282,5 +547,46 @@ renderRows=function(){mobileRows();mobileTables();};
 const mobileDetail=showOrderDetail;
 showOrderDetail=function(id){mobileDetail(id);mobileTables(document.getElementById('modal'));};
 render();
+const localLogin=login;
+login=function(){
+  localLogin();
+  if(!DBCloud.isConfigured())return;
+  const panel=$('#main .login'),form=$('#loginForm'),email=form.elements.namedItem('username'),password=form.elements.namedItem('password');
+  email.name='email';email.type='email';email.removeAttribute('pattern');email.maxLength=255;email.autocomplete='email';email.placeholder='nombre@correo.cl';email.parentElement.firstChild.textContent='Correo electrónico';
+  password.removeAttribute('pattern');password.maxLength=255;
+  panel.querySelector('.demo-access')?.remove();
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    try{
+      const context=await DBCloud.signIn(email.value.trim(),password.value);
+      db=context.data;user=context.user;view='home';go('home',null,true);
+    }catch(error){tell(error.message,true);}
+  };
+  const access=document.createElement('div');access.className='demo-access';
+  access.innerHTML='<div class="eyebrow">Base compartida</div><p>Productos y pedidos se guardan en la base del proyecto.</p><button type="button" id="createCloudAccount">Crear cuenta de local</button><p class="help">Cada local ve sus pedidos; administración puede revisar todos.</p>';
+  panel.append(access);
+  access.querySelector('#createCloudAccount').onclick=async()=>{
+    if(!form.reportValidity())return;
+    if(password.value.length<6){tell('La contraseña debe tener al menos 6 caracteres.',true);return;}
+    try{
+      const result=await DBCloud.signUp(email.value.trim(),password.value);
+      if(result.confirmationRequired){tell('Cuenta creada. Confirma el correo antes de iniciar sesión.');return;}
+      db=result.data;user=result.user;view='home';go('home',null,true);
+    }catch(error){tell(error.message,true);}
+  };
+};
+render();
+if(DBCloud.isConfigured()){
+  DBCloud.restore().then(context=>{
+    if(!context)return;
+    db=context.data;user=context.user;view='home';render();
+  }).catch(error=>{render();tell('No se pudo abrir la base compartida. '+error.message,true);});
+  window.setInterval(async()=>{
+    if(!DBCloud.isAuthenticated()||dirty)return;
+    try{const fresh=await DBCloud.refreshIfChanged(db);if(fresh){db=fresh;render();}}
+    catch(error){console.warn('No se pudieron actualizar los datos compartidos:',error.message);}
+  },30000);
+}
 
 </script></body></html>

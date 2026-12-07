@@ -33,10 +33,11 @@ Los casos automatizados se ejecutan directamente con Node.js: `node tests/accept
 
 - `index.html`: estructura y puntos de montaje de las vistas.
 - `css/`: estilos base, rediseño visual y ajustes móviles.
-- `js/core.js`: reglas y operaciones de datos; `app*.js` y `professional.js` conectan las pantallas con esas reglas.
+- `js/core.js`: reglas de negocio; `js/db-cloud.js` conecta el prototipo con Supabase cuando se configura; `js/app*.js` conectan las pantallas.
+- `supabase/schema.sql`: tablas, perfiles, políticas RLS y operaciones transaccionales para los pedidos.
 - `build.cjs`: combina HTML, estilos y scripts en `dist/sistema-pedidos.html`.
 
-Los datos viven en el almacenamiento local del navegador. La autenticación y los permisos son una demostración de interfaz; al no existir un servidor, no constituyen control de seguridad de producción ni comparten datos entre computadores. Usa datos ficticios.
+La integración de base compartida está preparada, pero aún no está activa porque falta crear el proyecto Supabase y completar `js/db-config.js`. Mientras esa configuración siga vacía, el prototipo conserva el almacenamiento local y las credenciales de demostración; los datos no se comparten entre computadores. Sigue [`supabase/CONFIGURAR.md`](supabase/CONFIGURAR.md) para activarla. No pongas una clave secreta o `service_role` en el código público.
 
 ## Estado de la entrega
 

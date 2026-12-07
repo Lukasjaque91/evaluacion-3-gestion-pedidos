@@ -12,4 +12,4 @@ Los aportes informados y reflejados en el informe son: Lukas Jaque realizó el p
 
 Diseño Figma: https://www.figma.com/design/GqXmLBvqp3ZEUQUMYCgF2c
 
-La aplicación usa almacenamiento local del navegador y credenciales de demostración. No contiene un servidor ni autorización de producción. La revisión por teclado y los recorridos funcionales automatizados están registrados en `test-results/revision-movil-teclado.md`; las 50 pruebas son escenarios sintéticos y no corresponden a participantes reales.
+La conexión Supabase está preparada en `supabase/`, pero todavía no está activa: falta crear el proyecto, ejecutar `schema.sql`, completar `js/db-config.js` con la URL y la clave publicable, crear las cuentas y promover la cuenta administradora. Hasta entonces, GitHub Pages continúa usando el modo local de demostración y los datos no se comparten. Consulta `supabase/CONFIGURAR.md`. La revisión por teclado y los recorridos funcionales automatizados están registrados en `test-results/revision-movil-teclado.md`; las 50 pruebas son escenarios sintéticos y no corresponden a participantes reales.

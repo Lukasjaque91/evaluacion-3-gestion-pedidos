@@ -9,7 +9,7 @@ for (const name of ['professional.css', 'mobile-review.css', 'figma-refresh.css'
   const css = fs.readFileSync(path.join(root, 'css', name), 'utf8');
   html = html.replace(link, `<style>\n${css}\n</style>`);
 }
-for (const name of ['core.js', 'app.js', 'app-riu.js', 'app-features.js', 'professional.js', 'mobile-review.js']) {
+for (const name of ['db-config.js', 'db-cloud.js', 'core.js', 'app.js', 'app-riu.js', 'app-features.js', 'professional.js', 'mobile-review.js']) {
   const tag = new RegExp(`<script\\s+src="js/${name}(?:\\?[^\\"]*)?"\\s*>\\s*</script>`);
   const js = fs.readFileSync(path.join(root, 'js', name), 'utf8');
   if (!tag.test(html)) throw new Error(`No se pudo encontrar el script ${name} en index.html`);
