@@ -1,6 +1,6 @@
 # Base de datos compartida
 
-El proyecto Supabase ya está creado y conectado al sitio publicado. La base tiene PostgreSQL, autenticación, cuatro tablas con RLS, operaciones de pedidos protegidas y 15 productos iniciales.
+El proyecto Supabase ya está creado y conectado al sitio publicado. La base tiene PostgreSQL, autenticación, cuatro tablas con RLS, operaciones de pedidos protegidas y 15 productos iniciales. Para que el profesor explore los perfiles sin crear una cuenta, comparte [`demostracion.html`](../demostracion.html); esa página guarda los datos solo en su navegador y no modifica Supabase.
 
 - Sitio: https://lukasjaque91.github.io/evaluacion-3-gestion-pedidos/
 - Proyecto Supabase: https://supabase.com/dashboard/project/tgiggxvvjmrpdwiuwnwe

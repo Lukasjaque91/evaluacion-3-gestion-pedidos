@@ -13,7 +13,7 @@ Prototipo publicado desde este repositorio: [Abrir Gestión de Pedidos](https://
 
 ## Accesos de demostración local
 
-Estas cuentas funcionan solo cuando se abre el proyecto sin conexión a Supabase, por ejemplo desde una copia con la configuración vacía. En el sitio publicado se usan cuentas con correo electrónico creadas desde la página.
+Para que el profesor pruebe sin registrarse, abre la [demostración pública](demostracion.html) y usa estas cuentas. Los cambios quedan guardados solo en ese navegador; no modifican la base compartida.
 
 | Perfil | Usuario | Contraseña |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Los casos automatizados se ejecutan directamente con Node.js: `node tests/accept
 
 ## Base compartida en Supabase
 
-El sitio publicado se conecta a una base de datos PostgreSQL en Supabase. Para empezar, abre la página y pulsa **Crear cuenta de local** con tu correo y contraseña. Confirma el correo si llega el mensaje y luego inicia sesión. Cada local ve sus propios pedidos; administración puede ver todos los pedidos y gestionar el catálogo.
+El sitio publicado se conecta a una base de datos PostgreSQL en Supabase. Para usar los datos compartidos, abre la página y pulsa **Crear cuenta de local** con tu correo y contraseña. Confirma el correo si llega el mensaje y luego inicia sesión. Cada local ve sus propios pedidos; administración puede ver todos los pedidos y gestionar el catálogo. Para revisar la interfaz sin registrarse, usa la demostración pública descrita arriba.
 
 Para habilitar la cuenta administradora, crea y confirma esa cuenta desde la página y luego sigue el paso de promoción de administrador en [`supabase/CONFIGURAR.md`](supabase/CONFIGURAR.md). No se deben compartir contraseñas. El enlace del proyecto Supabase es https://supabase.com/dashboard/project/tgiggxvvjmrpdwiuwnwe.
 
@@ -47,7 +47,7 @@ Los pedidos guardados solo en el navegador antes de activar Supabase no se copia
 - `supabase/schema.sql`: tablas, perfiles, políticas RLS y operaciones transaccionales para los pedidos.
 - `build.cjs`: combina HTML, estilos y scripts en `dist/sistema-pedidos.html`.
 
-El sitio publicado ya está configurado para usar la base compartida. La demostración local con credenciales `admin` y `user` queda disponible si se vacía la configuración de `js/db-config.js`. La clave publicable puede estar en el código del navegador porque las tablas están protegidas con RLS; nunca pongas una clave secreta o `service_role` en GitHub.
+El sitio principal publicado usa la base compartida. `demostracion.html` ofrece el recorrido de prueba local sin registro, con datos aislados en el navegador. La clave publicable puede estar en el código del navegador porque las tablas están protegidas con RLS; nunca pongas una clave secreta o `service_role` en GitHub.
 
 ## Estado de la entrega
 

@@ -567,7 +567,7 @@ login=function(){
     }catch(error){tell(error.message,true);}
   };
   const access=document.createElement('div');access.className='demo-access';
-  access.innerHTML='<div class="eyebrow">Base compartida</div><p>Productos y pedidos se guardan en la base del proyecto.</p><button type="button" id="createCloudAccount">Crear cuenta de local</button><p class="help">Cada local ve sus pedidos; administración puede revisar todos.</p>';
+  access.innerHTML='<div class="eyebrow">Base compartida</div><p>Productos y pedidos se guardan en la base del proyecto.</p><button type="button" id="createCloudAccount">Crear cuenta de local</button><p class="help">Cada local ve sus pedidos; administración puede revisar todos.</p><p class="help"><a href="demostracion.html">Probar demostración sin crear cuenta</a></p>';
   panel.append(access);
   access.querySelector('#createCloudAccount').onclick=async()=>{
     if(!form.reportValidity())return;
